@@ -16,13 +16,22 @@ export const server = {
 		accept: "form",
 		input: z.object({
 			name: z
-				.string()
+				.string({ error: "Enter your full name" })
 				.trim()
 				.min(2, "Enter your full name")
 				.max(100, "Name is too long")
 				.regex(/^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u, "Use letters only in your name"),
-			company: z.string().trim().min(2, "Enter your company name").max(120, "Company name is too long"),
-			email: z.string().trim().toLowerCase().max(254, "Email is too long").pipe(z.email("Enter a valid work email")),
+			company: z.string({ error: "Enter your company name" }).trim().min(2, "Enter your company name").max(120, "Company name is too long"),
+			email: z.string({ error: "Enter your work email" }).trim().toLowerCase().max(254, "Email is too long").pipe(z.email("Enter a valid work email")),
+			phone: z
+				.string({ error: "Enter your phone number" })
+				.trim()
+				.max(20, "Phone number is too long")
+				.regex(/^\+?[0-9][0-9 ()-]*[0-9]$/, "Enter a valid phone number")
+				.refine((value) => {
+					const digits = value.replace(/\D/g, "").length;
+					return digits >= 7 && digits <= 15;
+				}, "Enter a valid phone number"),
 			spend: z.enum(SPEND_OPTIONS, { error: "Select your monthly influencer spend" }),
 			represent: z.enum(REPRESENT_OPTIONS, { error: "Choose who you represent" }),
 			source: z.string().max(500).nullish(),
@@ -54,6 +63,7 @@ export const server = {
 					company: input.company,
 					email: input.email,
 					emailType: emailType(input.email),
+					phone: input.phone,
 					spend: input.spend,
 					represent: input.represent,
 					source: input.source ?? "",

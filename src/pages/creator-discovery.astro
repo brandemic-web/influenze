@@ -12,6 +12,10 @@ import TrustedBy from "../components/home/TrustedBy.astro";
 import WhyInfluenze from "../components/home/WhyInfluenze.astro";
 import FeatureBlock from "../components/features/FeatureBlock.astro";
 import BlogFaq from "../components/blog/BlogFaq.astro";
+import creatorFive from "../assets/images/common/cta_section/cta_creator_five.jpg";
+import creatorSix from "../assets/images/common/cta_section/cta_creator_six.avif";
+import creatorSeven from "../assets/images/common/cta_section/cta_creator_seven.webp";
+import owledLogo from "../assets/images/common/cta_section/owled-logo.png";
 import { CREATOR_DISCOVERY } from "../data/creator-discovery";
 import { APP_URL, opensNewTab } from "../data/site";
 import { productSchema } from "../lib/product-schema";
@@ -21,6 +25,7 @@ import { getHomePage } from "../sanity/lib/queries";
 const { seo, hero, signup, demo, metrics, comparison, workflow, features, audience, faq } = CREATOR_DISCOVERY;
 const { data: home } = await getHomePage(getPerspectiveCookie(Astro.cookies));
 const shortlistFlow = home?.hero?.showShortlistFlow ?? false;
+const ctaCreators = { sunglasses: creatorFive, woman: creatorSix, orange: creatorSeven, followers: "13M", logo: owledLogo };
 const demoNewTab = opensNewTab(demo.href);
 const sectionTitle = "text-center text-[1.875rem] leading-[1.15] lg:text-[3.4375rem]";
 const schema = [
@@ -98,7 +103,7 @@ const schema = [
 					</Fragment>
 				</BlogFaq>
 			</div>
-			<CtaBand id="start" buttonLabel={signup.buttonLabel} copy={signup} transparent />
+			<CtaBand id="start" buttonLabel={signup.buttonLabel} copy={signup} creators={ctaCreators} transparent />
 		</div>
 	</main>
 </Layout>

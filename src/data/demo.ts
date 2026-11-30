@@ -16,8 +16,6 @@ export const SPEND_OPTIONS = [
 	"$25k–$50k",
 	"$50k–$100k",
 	"Over $100k",
-	"I don’t know",
-	"Prefer not to say",
 ] as const;
 export const REPRESENT_OPTIONS = ["Agency", "Brand", "Creators"] as const;
 
@@ -38,6 +36,7 @@ export const DEMO_PAGE = {
 			{ name: "name", label: "Name", autocomplete: "name", type: "text", maxlength: 100 },
 			{ name: "company", label: "Company name", autocomplete: "organization", type: "text", maxlength: 120 },
 			{ name: "email", label: "Work email", autocomplete: "email", type: "email", maxlength: 254 },
+			{ name: "phone", label: "Phone number", autocomplete: "tel", type: "tel", maxlength: 20 },
 		] as const,
 		roleLabel: "Who do you represent?",
 		roles: [
