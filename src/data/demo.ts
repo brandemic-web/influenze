@@ -1,8 +1,25 @@
-import { CUSTOM_PLAN } from "./pricing";
 import type { WorkflowIconName } from "./workflowIcons";
 
 export const DEMO_PATH = "/demo/";
 export const DEMO_LABEL = "Request a demo";
+
+/**
+ * The only values the server accepts for the two choice fields. The form renders
+ * from these lists and the `demoRequest` action validates against them, so the two
+ * cannot drift. The Apps Script (SPEND_OPTIONS / REPRESENT_OPTIONS in Code.gs)
+ * checks the same lists again: change one here and it must change there too.
+ */
+export const SPEND_OPTIONS = [
+	"Not started yet",
+	"Under $5k",
+	"$5k–$25k",
+	"$25k–$50k",
+	"$50k–$100k",
+	"Over $100k",
+	"I don’t know",
+	"Prefer not to say",
+] as const;
+export const REPRESENT_OPTIONS = ["Agency", "Brand", "Creators"] as const;
 
 export const DEMO_PAGE = {
 	title: "Request a personalised demo | Influenze.ai",
@@ -18,34 +35,27 @@ export const DEMO_PAGE = {
 	form: {
 		heading: "Get a 30‑minute *personalised demo*",
 		fields: [
-			{ label: "Name", autocomplete: "name", type: "text", maxlength: 160 },
-			{ label: "Company name", autocomplete: "organization", type: "text", maxlength: 120 },
-			{ label: "Work email", autocomplete: "email", type: "email", maxlength: 254 },
+			{ name: "name", label: "Name", autocomplete: "name", type: "text", maxlength: 100 },
+			{ name: "company", label: "Company name", autocomplete: "organization", type: "text", maxlength: 120 },
+			{ name: "email", label: "Work email", autocomplete: "email", type: "email", maxlength: 254 },
 		] as const,
 		roleLabel: "Who do you represent?",
 		roles: [
 			{ label: "Agency", icon: "usersRound" },
 			{ label: "Brand", icon: "badge" },
 			{ label: "Creators", icon: "parameterMagic" },
-		] satisfies { label: string; icon: WorkflowIconName }[],
+		] satisfies { label: (typeof REPRESENT_OPTIONS)[number]; icon: WorkflowIconName }[],
 		budget: {
 			label: "Monthly influencer spend",
 			placeholder: "Select an option",
-			options: [
-				"Not started yet",
-				"Under $5k",
-				"$5k–$25k",
-				"$25k–$50k",
-				"$50k–$100k",
-				"Over $100k",
-				"I don’t know",
-				"Prefer not to say",
-			],
+			options: SPEND_OPTIONS,
 		},
-		submitLabel: "Open email draft",
-		submitNote: "Review and send your request from your email app.",
+		submitLabel: DEMO_LABEL,
 		privacyLead: "See how we handle your details in our",
 		privacyLabel: "Privacy Policy",
-		emailHref: `mailto:${CUSTOM_PLAN.contactEmail}?subject=${encodeURIComponent(DEMO_LABEL)}`,
+		success: {
+			heading: "Thanks, your demo request is in.",
+			message: "We’ll email you within one business day to book a time.",
+		},
 	},
 };

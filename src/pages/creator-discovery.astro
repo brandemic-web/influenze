@@ -18,7 +18,7 @@ import { productSchema } from "../lib/product-schema";
 import { getPerspectiveCookie } from "../lib/draft-mode";
 import { getHomePage } from "../sanity/lib/queries";
 
-const { seo, navigation, hero, signup, demo, metrics, comparison, workflow, features, audience, faq } = CREATOR_DISCOVERY;
+const { seo, hero, signup, demo, metrics, comparison, workflow, features, audience, faq } = CREATOR_DISCOVERY;
 const { data: home } = await getHomePage(getPerspectiveCookie(Astro.cookies));
 const shortlistFlow = home?.hero?.showShortlistFlow ?? false;
 const demoNewTab = opensNewTab(demo.href);
@@ -36,7 +36,7 @@ const schema = [
 ];
 ---
 
-<Layout title={seo.title} description={seo.description} headerNavigation={navigation} schema={schema} hideCta>
+<Layout title={seo.title} description={seo.description} schema={schema} hideCta>
 	<main id="top">
 		<div class="relative overflow-hidden">
 			<HeroBackdrop />
@@ -83,7 +83,7 @@ const schema = [
 			<section id="features" class="relative scroll-mt-24 pt-16 lg:scroll-mt-36 lg:pt-24" aria-labelledby="creator-features-title">
 				<h2 id="creator-features-title" class:list={[sectionTitle, "relative mx-auto max-w-[62rem] px-6"]}><TwoTone text={features.heading} accentBlock /></h2>
 				<div class="relative z-2 mx-auto mt-7 flex max-w-2xl flex-col gap-5 px-4 lg:mt-16 lg:max-w-[96.875rem] lg:gap-8 lg:px-19.5">
-					<FeatureBlock cards={features.cards} actions={{ signupHref: navigation.cta.href, demo }} />
+					<FeatureBlock cards={features.cards} actions={{ signupHref: "#start", demo }} />
 				</div>
 			</section>
 
@@ -112,3 +112,7 @@ const schema = [
 		background-repeat: no-repeat;
 	}
 </style>
+
+<script>
+	import "../scripts/smooth-anchors";
+</script>

@@ -21,7 +21,9 @@ interface Props {
 		id: string;
 		eyebrow: string;
 		heading: { lead: string; accent: string };
+		buttonLabel?: string;
 		buttonHref: string;
+		buttonNewTab?: boolean;
 		steps: readonly WhyInfluenzeStep[];
 	};
 }
@@ -40,9 +42,9 @@ const heading = content?.heading ?? {
 	lead: why?.heading?.lead || WHY_INFLUENZE_HEADING.lead,
 	accent: why?.heading?.accent || WHY_INFLUENZE_HEADING.accent,
 };
-const buttonLabel = why?.button?.label || WHY_INFLUENZE_BUTTON;
+const buttonLabel = content?.buttonLabel ?? (why?.button?.label || WHY_INFLUENZE_BUTTON);
 const buttonHref = content?.buttonHref ?? (why?.button?.href || FEATURES_URL);
-const buttonNewTab = why?.button?.newTab ?? false;
+const buttonNewTab = content?.buttonNewTab ?? why?.button?.newTab ?? false;
 // Only the default label and link get the longer name; a custom one from Sanity speaks for itself.
 const buttonAria =
 	buttonLabel === WHY_INFLUENZE_BUTTON && (content || buttonHref === FEATURES_URL) ? WHY_INFLUENZE_BUTTON_ARIA : undefined;

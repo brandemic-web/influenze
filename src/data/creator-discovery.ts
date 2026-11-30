@@ -2,13 +2,11 @@ import { SIGNUP_CREDITS } from "./compare";
 import type { ComparisonRow } from "./comparison";
 import type { FeatureBlock } from "./featureBlocks";
 import type { Faq } from "./faqs";
-import type { HeaderNavigation } from "./nav";
 import { DEMO_LABEL, DEMO_PATH } from "./demo";
 import { APP_URL } from "./site";
 import type { WhyInfluenzeStep } from "./whyInfluenze";
 
 const signupButtonLabel = "Claim free credits";
-const faqLink = { label: "FAQ", href: "#faq" };
 
 export const CREATOR_DISCOVERY = {
 	seo: {
@@ -16,51 +14,13 @@ export const CREATOR_DISCOVERY = {
 		description:
 			"Find and vet creators across Instagram, YouTube and TikTok. Check follower quality, compare shortlists and start with 500 free credits.",
 	},
-	navigation: {
-		logoHref: "#top",
-		links: [
-			{ label: "How it works", href: "#how" },
-			{ label: "Features", href: "#features" },
-			{ label: "Who it's for", href: "#who" },
-			faqLink,
-		],
-		mobileLinks: [
-			{
-				label: "How it works",
-				dropdown: [
-					{ label: "Search", href: "#how-search" },
-					{ label: "Vet", href: "#how-eye" },
-					{ label: "Shortlist and share", href: "#how-rocket" },
-				],
-			},
-			{
-				label: "Features",
-				dropdown: [
-					{ label: "Creator discovery", href: "#feature-discovery" },
-					{ label: "Audience analytics", href: "#feature-analytics" },
-					{ label: "Shortlists and comparisons", href: "#feature-comparisons" },
-					{ label: "Creator contact details", href: "#feature-contacts" },
-				],
-			},
-			{
-				label: "Who it's for",
-				dropdown: [
-					{ label: "Campaign teams", href: "#who" },
-					{ label: "Testimonials", href: "#proof" },
-				],
-			},
-			faqLink,
-		],
-		cta: { label: signupButtonLabel, href: "#start" },
-		mobileStickyCta: { label: signupButtonLabel, href: APP_URL },
-	} satisfies HeaderNavigation,
 	metrics: {
 		label: "Creator discovery metrics",
 		items: [
 			{ value: "450M+", label: "Creator profiles available to search" },
 			{ value: "3", label: "Platforms: Instagram, YouTube and TikTok" },
 			{ value: SIGNUP_CREDITS.toString(), label: "Free credits at signup, no card needed" },
-			{ value: "100%", label: "Creator profiles vetted for follower quality" },
+			{ value: "4", label: "Follower types split out: real, mass, influencer, suspicious" },
 		],
 	},
 	hero: {
@@ -108,7 +68,9 @@ export const CREATOR_DISCOVERY = {
 		id: "how",
 		eyebrow: "How it works",
 		heading: { lead: "From search to shortlist", accent: "in three steps." },
-		buttonHref: "#features",
+		buttonLabel: signupButtonLabel,
+		buttonHref: APP_URL,
+		buttonNewTab: true,
 		steps: [
 			{
 				icon: "search",
