@@ -4,6 +4,10 @@ type Props = {
 	/** Accessible name when the visible label alone is vague, e.g. "Learn More". Should start with the visible label. */
 	ariaLabel?: string;
 	title?: string;
+	/** `secondary` is the header's look: white translucent blurred fill with a green ring. */
+	variant?: "primary" | "secondary";
+	/** Tighter padding and nowrap, so two buttons sit in one row on a narrow card. */
+	compact?: boolean;
 } & (
 	| {
 		href: string;
@@ -15,7 +19,8 @@ type Props = {
 	| { disabled: true; href?: never; newTab?: never; ctaId?: never }
 );
 
-const { href, class: className = "", newTab = false, ctaId, ariaLabel, disabled = false, title } = Astro.props;
+const { href, class: className = "", newTab = false, ctaId, ariaLabel, disabled = false, title, variant = "primary", compact = false } = Astro.props;
+const secondary = variant === "secondary";
 
 const Tag = disabled ? "button" : "a";
 const attributes = disabled
@@ -35,13 +40,16 @@ const attributes = disabled
 	title={title}
 	class:list={[
 		"group inline-flex rounded-full bg-linear-to-r from-brand-primary to-[#0F5B33] p-[1.5px] transition-[transform,--tw-gradient-from,--tw-gradient-to] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
-		!disabled && "hover:from-brand-primary hover:to-brand-primary",
+		!disabled && !secondary && "hover:from-brand-primary hover:to-brand-primary",
+		secondary && "bg-none",
 		className,
 	]}
 >
 	<span class:list={[
-		"inline-flex w-full items-center justify-center rounded-full bg-surface-pill px-4 py-3 text-[0.75rem] leading-none text-white transition-colors duration-300 lg:text-xs lg:px-6 lg:py-4",
-		!disabled && "group-hover:bg-brand-primary group-hover:text-button-text",
+		"inline-flex w-full items-center justify-center rounded-full px-4 py-3 text-[0.75rem] leading-none text-white transition-colors duration-300 lg:text-xs lg:px-6 lg:py-4",
+		secondary ? "bg-white/15 ring-[1.5px] ring-inset ring-brand-primary backdrop-blur-md" : "bg-surface-pill",
+		compact && "whitespace-nowrap px-3.5 py-2.5 lg:px-6 lg:py-4",
+		!disabled && (secondary ? "group-hover:bg-white/25 group-hover:ring-brand-primary" : "group-hover:bg-brand-primary group-hover:text-button-text"),
 	]}>
 		<slot />
 	</span>

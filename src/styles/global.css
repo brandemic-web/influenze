@@ -220,3 +220,9 @@
         linear-gradient(var(--color-background-primary), var(--color-background-primary)) padding-box,
         linear-gradient(90deg, #19123a, #575757) border-box;
 }
+
+/* Combo class for the creator-discovery and demo landing pages: every heading in Title Case,
+   as the other pages draw theirs. Brand names keep their case through TwoTone's `normal-case`. */
+.title-case :is(h1, h2, h3, h4) {
+    text-transform: capitalize;
+}

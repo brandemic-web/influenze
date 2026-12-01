@@ -88,7 +88,7 @@ const errorClass = "text-[0.8125rem] leading-snug text-red-300 empty:hidden";
 	<input type="hidden" name="source" />
 
 	{PUBLIC_TURNSTILE_SITE_KEY && (
-		<div class="cf-turnstile mt-6" data-sitekey={PUBLIC_TURNSTILE_SITE_KEY} data-theme="dark" data-size="flexible"></div>
+		<div class="cf-turnstile mt-6 max-w-full overflow-hidden empty:mt-0" data-sitekey={PUBLIC_TURNSTILE_SITE_KEY} data-theme="dark" data-size="flexible" data-appearance="interaction-only"></div>
 	)}
 
 	<button type="submit" class="hover-dark-pill mt-6 inline-flex min-h-[max(44px,2.75rem)] cursor-pointer items-center justify-center rounded-full bg-button-primary px-6 py-3 text-xs font-semibold text-button-text disabled:cursor-progress disabled:opacity-60 lg:mt-8">

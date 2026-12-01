@@ -110,7 +110,7 @@ const Step = content ? "li" : "article";
 							aria-hidden={i >= steps.length ? "true" : undefined}
 							data-reveal-item
 						>
-							<div class:list={["flex min-h-47 h-full rounded-sm bg-background-primary px-6 py-7 lg:px-15 lg:py-10", !content && "items-center"]}>
+							<div class:list={["flex h-full rounded-sm bg-background-primary", content ? "px-5 py-7 lg:px-8 lg:py-10" : "min-h-47 items-center px-6 py-7 lg:px-15 lg:py-10"]}>
 								<div class:list={["flex flex-col gap-5 text-left", content ? "w-full" : "w-75 max-w-85 lg:w-92 lg:max-w-full"]}>
 									<div class="flex items-center gap-4">
 										<img src={iconSrc(step)} alt="" class="h-10 w-10 shrink-0 rounded-sm object-contain lg:h-12 lg:w-12" loading="lazy" />
