@@ -145,32 +145,26 @@ export const CREATOR_DISCOVERY = {
 		{
 			title: "Influencer and gaming agencies",
 			description: "Build client-ready creator rosters in an afternoon. Keep your picks in one shortlist and send clients a single view-only link they can open without an account.",
-			href: "/icp/agencies/",
 		},
 		{
 			title: "PR firms",
 			description: "Find creators your audience already trusts, then check their reach before you pitch. Build your pitch list around the voices most relevant to your story.",
-			href: "/icp/pr-agencies/",
 		},
 		{
 			title: "Performance marketers",
 			description: "Compare engagement and follower quality before picking creators. Spend your budget on partnerships with audiences that actually pay attention.",
-			href: "/icp/performance-marketing-teams/",
 		},
 		{
 			title: "E-commerce and app brands",
 			description: "Match each product to creators who reach your target customers. Compare audience location, age and interests before building your shortlist.",
-			href: "/icp/consumer-brands/",
 		},
 		{
 			title: "In-house social teams",
 			description: "Swap scattered spreadsheets for shared lists the whole team can see.",
-			href: "/icp/in-house-social-teams/",
 		},
 		{
 			title: "Talent managers",
 			description: "Spot rising creators early and back every brand pitch with clean audience data.",
-			href: "/icp/talent-managers/",
 		},
 	],
 	faq: {

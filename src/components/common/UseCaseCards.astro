@@ -5,7 +5,7 @@ import { getPerspectiveCookie } from "../../lib/draft-mode";
 
 interface Props {
 	id?: string;
-	cards?: readonly (UseCase & { href: string })[];
+	cards?: readonly (UseCase & { href?: string })[];
 }
 
 const { id, cards } = Astro.props;
@@ -14,7 +14,9 @@ const heading = home?.useCases?.heading || USE_CASES_HEADING;
 const useCases: readonly (Partial<UseCase> & { href?: string })[] = cards ?? (
 	home?.useCases?.cards?.length ? home.useCases.cards : USE_CASES
 );
-const displayCards = cards ? useCases : [...useCases, ...useCases];
+// Cards that link out form a scrollable rail of real links; plain cards run as the looping marquee.
+const linked = !!cards?.some((card) => card.href);
+const displayCards = linked ? useCases : [...useCases, ...useCases];
 const headingId = id ? `${id}-heading` : "use-cases-heading";
 ---
 
@@ -37,7 +39,7 @@ const headingId = id ? `${id}-heading` : "use-cases-heading";
 
 	<div class:list={[
 		"relative z-2 mt-8.5 pb-1",
-		cards ? "linked-use-cases-rail snap-x snap-proximity overflow-x-auto overscroll-x-contain" : "use-case-marquee overflow-hidden",
+		linked ? "linked-use-cases-rail snap-x snap-proximity overflow-x-auto overscroll-x-contain" : "use-case-marquee overflow-hidden",
 	]}>
 		<ul class="use-case-track flex w-max gap-5">
 			{displayCards.map((useCase, i) => {
@@ -47,7 +49,7 @@ const headingId = id ? `${id}-heading` : "use-cases-heading";
 						aria-hidden={i >= useCases.length ? "true" : undefined}
 						class:list={[
 							"w-121.25 max-w-[85vw] shrink-0 rounded-sm bg-linear-to-r from-[#19123A] via-[#19123A] to-[#575757] p-px",
-							cards && "snap-start",
+							linked && "snap-start",
 						]}
 					>
 						<Card
