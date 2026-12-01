@@ -1,7 +1,7 @@
 /**
- * The Rankings snapshot: the backend's refresh job writes one JSON file
+ * The Rankings snapshot: the Rankings Worker (rankings-worker/) keeps one JSON file
  * with every public list page (the hubs are built here from those pages), and the build reads it once from
- * RANKINGS_SNAPSHOT_URL, the backend's public snapshot route (any
+ * RANKINGS_SNAPSHOT_URL, the Worker's /snapshot.json (any
  * http(s) URL works, e.g. a local server while developing). No URL, or a
  * failed fetch, builds no ranking pages rather than failing the whole
  * deploy: these pages are noindex for now and must never block the site.
