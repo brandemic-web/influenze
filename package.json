@@ -13,6 +13,7 @@
     "deploy": "astro build && wrangler deploy --config dist/server/wrangler.json",
     "deploy:emergency": "astro build && wrangler deploy",
     "generate-types": "wrangler types",
+    "test:rankings": "node --test 'rankings-worker/test/*.test.ts'",
     "postinstall": "patch-package"
   },
   "dependencies": {
