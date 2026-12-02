@@ -1,4 +1,6 @@
+import { DEMO_HREF } from "../data/demo";
 import { APP_URL } from "../data/site";
+import { COOKIE, PARAMS, ctaLocation, ctaText, savedTouch, sendEvent } from "./analytics";
 
 /**
  * Signup attribution, the website half. The app reads the `iz_attr` cookie at
@@ -7,42 +9,18 @@ import { APP_URL } from "../data/site";
  *
  * 1. Landing: ad click IDs, UTMs and an outside referrer go into `iz_attr` on
  *    `.influenze.ai`, so app.influenze.ai can read them.
- * 2. CTA click: a `signup_cta_click` dataLayer event, for GTM to forward to GA4,
+ * 2. CTA click: a `signup_cta_click` dataLayer event (`demo_cta_click` for a
+ *    Request a demo button), for GTM to forward to GA4,
  *    and the button's cta_id with its page into `iz_attr`, so the signup records it.
  *    On PR previews (dev GA, no GTM) it goes to GA directly, and the saved tags
  *    ride along in the link, since the dev app can't read this site's cookies.
  */
 
-const COOKIE = "iz_attr";
 const MAX_AGE_S = 90 * 24 * 60 * 60;
 const MAX_VALUE = 300;
-const PARAMS = [
-	"gclid",
-	"gbraid",
-	"wbraid",
-	"fbclid",
-	// LinkedIn's click ID, added by Campaign Manager's enhanced conversion tracking.
-	"li_fat_id",
-	"utm_source",
-	"utm_medium",
-	"utm_campaign",
-	"utm_term",
-	"utm_content",
-	// Google Ads ValueTrack tags on marketing's ad URLs.
-	"device",
-	"placement",
-];
 const ROOT_DOMAIN = "influenze.ai";
 const APP_HOST = new URL(APP_URL).host;
-
-declare global {
-	interface Window {
-		dataLayer?: Record<string, unknown>[];
-		gtag?: (...args: unknown[]) => void;
-		/** Set by Layout.astro when dev GA loads without GTM (PR previews). */
-		izDirectGa?: boolean;
-	}
-}
+const DEMO_URL = new URL(DEMO_HREF, location.origin);
 
 function isOwnHost(host: string): boolean {
 	return host === ROOT_DOMAIN || host.endsWith(`.${ROOT_DOMAIN}`);
@@ -117,15 +95,6 @@ function rememberCta(ctaId: string | undefined) {
 	writeTouch(touch);
 }
 
-function savedTouch(): Record<string, unknown> {
-	const raw = document.cookie.split("; ").find((c) => c.startsWith(`${COOKIE}=`));
-	try {
-		return raw ? JSON.parse(decodeURIComponent(raw.slice(COOKIE.length + 1))) : {};
-	} catch {
-		return {};
-	}
-}
-
 /** For an app on another domain (the dev app on previews): the tags go in the link. */
 function carryTouch(link: HTMLAnchorElement) {
 	if (isOwnHost(link.hostname)) return;
@@ -140,9 +109,10 @@ function carryTouch(link: HTMLAnchorElement) {
 	link.href = url.href;
 }
 
-/** Which part of the page the CTA sits in (`data-cta-location`), for comparing buttons in GA4. */
-function ctaLocation(link: Element): string {
-	return link.closest("[data-cta-location]")?.getAttribute("data-cta-location") || "page";
+/** Same page, ignoring a trailing slash and the query. */
+function isDemoLink(link: HTMLAnchorElement): boolean {
+	const path = (p: string) => p.replace(/\/+$/, "");
+	return link.origin === DEMO_URL.origin && path(link.pathname) === path(DEMO_URL.pathname);
 }
 
 function trackCtaClicks() {
@@ -152,11 +122,19 @@ function trackCtaClicks() {
 		(event) => {
 			const link = (event.target as Element | null)?.closest?.("a[href]");
 			if (!(link instanceof HTMLAnchorElement)) return;
+			if (isDemoLink(link)) {
+				sendEvent("demo_cta_click", {
+					cta_text: ctaText(link),
+					cta_location: ctaLocation(link),
+					page_path: location.pathname,
+				});
+				return;
+			}
 			if (link.host !== APP_HOST) return;
 			rememberCta(link.dataset.ctaId);
 			carryTouch(link);
 			const params: Record<string, string> = {
-				cta_text: (link.textContent || "").trim().replace(/\s+/g, " ").slice(0, 100),
+				cta_text: ctaText(link),
 				cta_location: ctaLocation(link),
 				page_path: location.pathname,
 				// Which landing page the click came from, under marketing's name.
@@ -165,12 +143,7 @@ function trackCtaClicks() {
 			// Marketing's name for the button, on the landing pages' hero (data/ctaIds.ts).
 			const ctaId = link.dataset.ctaId;
 			if (ctaId) params.cta_id = ctaId;
-			if (window.izDirectGa && window.gtag) {
-				window.gtag("event", "signup_cta_click", params);
-				return;
-			}
-			window.dataLayer = window.dataLayer || [];
-			window.dataLayer.push({ event: "signup_cta_click", ...params });
+			sendEvent("signup_cta_click", params);
 		},
 		true,
 	);

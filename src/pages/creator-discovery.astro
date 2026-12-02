@@ -1,5 +1,10 @@
 ---
-import Layout from "../layouts/Layout.astro";
+import creatorFive from "../assets/images/common/cta_section/cta_creator_five.jpg";
+import creatorSeven from "../assets/images/common/cta_section/cta_creator_seven.webp";
+import creatorSix from "../assets/images/common/cta_section/cta_creator_six.avif";
+import owledLogo from "../assets/images/common/cta_section/owled-logo.png";
+import WorkflowMockup from "../components/app/WorkflowMockup.astro";
+import BlogFaq from "../components/blog/BlogFaq.astro";
 import Button from "../components/common/Button.astro";
 import ComparisonTable from "../components/common/ComparisonTable.astro";
 import CtaBand from "../components/common/CtaBand.astro";
@@ -7,19 +12,15 @@ import CustomerTestimonials from "../components/common/CustomerTestimonials.astr
 import UseCaseCards from "../components/common/UseCaseCards.astro";
 import HeroBackdrop from "../components/compare/HeroBackdrop.astro";
 import TwoTone from "../components/compare/TwoTone.astro";
-import WorkflowMockup from "../components/app/WorkflowMockup.astro";
+import FeatureBlock from "../components/features/FeatureBlock.astro";
 import TrustedBy from "../components/home/TrustedBy.astro";
 import WhyInfluenze from "../components/home/WhyInfluenze.astro";
-import FeatureBlock from "../components/features/FeatureBlock.astro";
-import BlogFaq from "../components/blog/BlogFaq.astro";
-import creatorFive from "../assets/images/common/cta_section/cta_creator_five.jpg";
-import creatorSix from "../assets/images/common/cta_section/cta_creator_six.avif";
-import creatorSeven from "../assets/images/common/cta_section/cta_creator_seven.webp";
-import owledLogo from "../assets/images/common/cta_section/owled-logo.png";
 import { CREATOR_DISCOVERY } from "../data/creator-discovery";
+import { heroCtaId } from "../data/ctaIds";
 import { APP_URL, opensNewTab } from "../data/site";
-import { productSchema } from "../lib/product-schema";
+import Layout from "../layouts/Layout.astro";
 import { getPerspectiveCookie } from "../lib/draft-mode";
+import { productSchema } from "../lib/product-schema";
 import { getHomePage } from "../sanity/lib/queries";
 
 const { seo, hero, signup, demo, metrics, comparison, workflow, features, audience, faq } = CREATOR_DISCOVERY;
@@ -56,7 +57,7 @@ const schema = [
 						{hero.title}<span class="block text-brand-primary">{hero.accent}</span>
 					</h1>
 					<div class="mt-6 flex flex-wrap justify-center gap-3 lg:mt-7">
-						<Button href={APP_URL} newTab>{signup.buttonLabel}</Button>
+						<Button href={APP_URL} newTab ctaId={heroCtaId(Astro.url.pathname)}>{signup.buttonLabel}</Button>
 						<Button href={demo.href} newTab={demoNewTab} variant="secondary">{demo.label}</Button>
 					</div>
 					{/* The hero is text-center; the product mockup (and its step cards) draws left-aligned, as on the homepage. */}
@@ -84,9 +85,9 @@ const schema = [
 		<ComparisonTable content={comparison} />
 
 		<div class="discovery-background">
-			<WhyInfluenze content={workflow} />
+			<div class="contents" data-cta-location="workflow"><WhyInfluenze content={workflow} /></div>
 
-			<section id="features" class="relative scroll-mt-24 pt-16 lg:scroll-mt-36 lg:pt-24" aria-labelledby="creator-features-title">
+			<section id="features" class="relative scroll-mt-24 pt-16 lg:scroll-mt-36 lg:pt-24" aria-labelledby="creator-features-title" data-cta-location="features">
 				<h2 id="creator-features-title" class:list={[sectionTitle, "relative mx-auto max-w-[62rem] px-6"]}><TwoTone text={features.heading} accentBlock /></h2>
 				<div class="relative z-2 mx-auto mt-7 flex max-w-2xl flex-col gap-5 px-4 lg:mt-16 lg:max-w-[96.875rem] lg:gap-8 lg:px-19.5">
 					<FeatureBlock cards={features.cards} actions={{ signupHref: "#start", demo }} />
@@ -97,7 +98,7 @@ const schema = [
 
 			<CustomerTestimonials />
 
-			<div id="faq" class="mx-auto max-w-3xl scroll-mt-24 lg:mt-28 lg:max-w-[108rem] lg:scroll-mt-36">
+			<div id="faq" data-cta-location="faq" class="mx-auto max-w-3xl scroll-mt-24 lg:mt-28 lg:max-w-[108rem] lg:scroll-mt-36">
 				<BlogFaq heading={faq.heading} faqs={[...faq.items]} align="wide" size="section" transparent>
 					<Fragment slot="afterIntro">
 						<Button href={demo.href} newTab={demoNewTab} variant="secondary" class="mt-5">{demo.label}</Button>

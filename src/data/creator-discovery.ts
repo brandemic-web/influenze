@@ -2,7 +2,7 @@ import { SIGNUP_CREDITS } from "./compare";
 import type { ComparisonRow } from "./comparison";
 import type { FeatureBlock } from "./featureBlocks";
 import type { Faq } from "./faqs";
-import { DEMO_LABEL, DEMO_PATH } from "./demo";
+import { DEMO_HREF, DEMO_LABEL } from "./demo";
 import { APP_URL } from "./site";
 import type { WhyInfluenzeStep } from "./whyInfluenze";
 
@@ -36,7 +36,7 @@ export const CREATOR_DISCOVERY = {
 	},
 	demo: {
 		label: DEMO_LABEL,
-		href: import.meta.env.PUBLIC_DEMO_URL?.trim() || DEMO_PATH,
+		href: DEMO_HREF,
 	},
 	comparison: {
 		heading: "Creator research shouldn't live in *30 browser tabs.*",

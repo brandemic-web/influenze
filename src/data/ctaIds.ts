@@ -20,6 +20,7 @@ const HERO_CTA_IDS: Record<string, string> = {
 	"/pricing/credits": "hero-sec-pricing-lp-credits",
 	"/icp/agencies": "hero-sec-icp-lp-agencies",
 	"/icp/gaming-agencies": "hero-sec-icp-lp-gaming-agencies",
+	"/creator-discovery": "hero-sec-lp-creator-discovery",
 };
 
 /** Each landing page type's short name in a `cta_id`. */

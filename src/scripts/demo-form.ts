@@ -4,11 +4,34 @@
  * validated again on the server; this only makes the feedback immediate.
  */
 import { actions, isInputError } from "astro:actions";
+import { PARAMS, savedTouch, sendEvent } from "./analytics";
 
 interface TurnstileApi {
 	reset: (widget?: string | HTMLElement) => void;
 }
 const turnstile = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+
+/**
+ * The page and tags the request came from, for the sheet. A visitor who landed
+ * from an ad on another page keeps that ad's saved tags, and `from` names the
+ * page whose button led here.
+ */
+function requestSource(): string {
+	const query = new URLSearchParams(location.search);
+	const touch = savedTouch();
+	for (const key of PARAMS) {
+		const value = touch[key];
+		if (typeof value === "string" && !query.has(key)) query.set(key, value);
+	}
+	try {
+		const ref = new URL(document.referrer);
+		if (ref.origin === location.origin && ref.pathname !== location.pathname) query.set("from", ref.pathname);
+	} catch {
+		// No referrer, or not a URL.
+	}
+	const search = query.toString();
+	return (location.pathname + (search ? `?${search}` : "")).slice(0, 500);
+}
 
 function initDemoForm() {
 	const form = document.querySelector<HTMLFormElement>("[data-demo-form]");
@@ -42,8 +65,7 @@ function initDemoForm() {
 		event.preventDefault();
 		clearErrors();
 
-		// The page, and any UTM tags on it, the request came from.
-		source.value = window.location.pathname + window.location.search;
+		source.value = requestSource();
 
 		setSending(true);
 		showStatus("Sending…", false);
@@ -59,6 +81,14 @@ function initDemoForm() {
 		setSending(false);
 
 		if (!error) {
+			// The demo conversion. Choices only: no name, email or phone goes to analytics.
+			const data = new FormData(form);
+			sendEvent("generate_lead", {
+				form_name: "demo_request",
+				represent: String(data.get("represent") ?? ""),
+				monthly_spend: String(data.get("spend") ?? ""),
+				page_path: location.pathname,
+			});
 			const title = document.createElement("h2");
 			title.className = "text-[clamp(1.5rem,8vw,2rem)] leading-[1.13] tracking-tight sm:text-3xl lg:text-4xl";
 			title.tabIndex = -1;

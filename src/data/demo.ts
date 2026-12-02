@@ -2,6 +2,8 @@ import type { WorkflowIconName } from "./workflowIcons";
 
 export const DEMO_PATH = "/demo/";
 export const DEMO_LABEL = "Request a demo";
+/** Where Request a demo buttons go: an outside booking page when `PUBLIC_DEMO_URL` is set. */
+export const DEMO_HREF = import.meta.env.PUBLIC_DEMO_URL?.trim() || DEMO_PATH;
 
 /**
  * The only values the server accepts for the two choice fields. The form renders
