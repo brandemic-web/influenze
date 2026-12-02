@@ -3,6 +3,7 @@ import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
 import { presentationTool, defineDocuments, defineLocations } from "sanity/presentation";
 import { schemaTypes } from "./src/sanity/schemaTypes";
+import { rankingsTool } from "./src/sanity/rankings";
 import { structure } from "./src/sanity/structure";
 
 const projectId = import.meta.env.PUBLIC_SANITY_PROJECT_ID;
@@ -83,6 +84,7 @@ export default defineConfig({
 			},
 		}),
 		visionTool(),
+		rankingsTool(),
 	],
 	schema: { types: schemaTypes },
 });

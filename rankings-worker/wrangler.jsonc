@@ -1,0 +1,26 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The Rankings service: refresh and refill for the ranking pages, and the
+  // page list the site build reads. See README.md.
+  "name": "influenze-rankings",
+  "account_id": "455c47a8080415a8d8a4cd785a8b029f",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "r2_buckets": [
+    // Private: page list (snapshot.json), dated copies, run history.
+    { "binding": "RANKINGS", "bucket_name": "influenze-rankings" },
+    // Public on media.influenze.ai; creator photos go under rankings/.
+    { "binding": "MEDIA", "bucket_name": "influenze-media" }
+  ],
+  "vars": {
+    // The backend that runs InsightIQ searches. Dev for now; prod at release.
+    "BACKEND_URL": "https://dotme-dev-dqtdchxrwa-el.a.run.app",
+    "MEDIA_URL": "https://media.influenze.ai"
+  },
+  // Same value as the backend's RANKINGS_API_KEY in Google Secret Manager.
+  "secrets": { "required": ["RANKINGS_API_KEY"] }
+  // The quarterly cron ("triggers") is added when the refresh is ported.
+}

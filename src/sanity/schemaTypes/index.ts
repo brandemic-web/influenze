@@ -21,6 +21,8 @@ import platformPage from "./documents/platformPage";
 import featureLandingPage from "./documents/featurePage";
 import pricingGuidePage from "./documents/pricingGuidePage";
 import icpPage from "./documents/icpPage";
+import rankingPage from "./documents/rankingPage";
+import rankingRemovals from "./documents/rankingRemovals";
 
 export const schemaTypes = [
 	// objects
@@ -38,6 +40,7 @@ export const schemaTypes = [
 	pricingPage,
 	featuresPage,
 	blogIndex,
+	rankingRemovals,
 	// non-singleton documents
 	redirect,
 	blogPost,
@@ -49,4 +52,5 @@ export const schemaTypes = [
 	featureLandingPage,
 	pricingGuidePage,
 	icpPage,
+	rankingPage,
 ];
