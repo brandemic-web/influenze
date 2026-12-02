@@ -11,6 +11,7 @@ const SINGLETONS = [
 	{ id: "pricingPage", title: "Pricing Page" },
 	{ id: "featuresPage", title: "Features Page" },
 	{ id: "blogIndex", title: "Blog Index" },
+	{ id: "rankingRemovals", title: "Removed From Every Ranking Page" },
 ];
 
 const SINGLETON_TYPES = new Set(SINGLETONS.map((s) => s.id));

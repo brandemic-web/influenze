@@ -145,3 +145,25 @@ test("numbers round the way the Python version did", () => {
 	// Plain adding gives 3.7949999999999995; Python's sum gives 3.7950000000000004.
 	assert.equal(round2(average([3.2, 4.68, 5.71, 5.31, 2.06, 5.61, 4.54, 2.25, 2.97, 1.62])), 3.8);
 });
+
+test("stats become one Sanity document, a row per page", async () => {
+	const { statsDocument } = await import("../src/rankings/stats.ts");
+	const doc = statsDocument(
+		{
+			pages: {
+				"in/youtubers/tech": { spend: null, signups: { signups: 1 }, traffic: null },
+				"in/instagram-influencers/fitness": { spend: { cost_rs: 45 }, signups: null, traffic: null },
+			},
+			notes: ["Google Search Console numbers are unavailable right now"],
+			traffic_days: 28,
+		},
+		new Date("2026-12-01T00:00:00Z"),
+	);
+	assert.equal(doc._id, "rankingStats");
+	assert.equal(doc.updatedAt, "2026-12-01T00:00:00.000Z");
+	assert.deepEqual(doc.pages.map((p) => [p._key, p.path]), [
+		["in_instagram-influencers_fitness", "in/instagram-influencers/fitness"],
+		["in_youtubers_tech", "in/youtubers/tech"],
+	]);
+	assert.equal(doc.trafficDays, 28);
+});

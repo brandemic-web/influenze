@@ -23,7 +23,12 @@ export default {
 			const snapshot = await env.RANKINGS.get(SNAPSHOT_OBJECT);
 			if (!snapshot) return new Response("no snapshot yet", { status: 404 });
 			return new Response(snapshot.body, {
-				headers: { "content-type": "application/json", "cache-control": "public, max-age=300" },
+				headers: {
+					"content-type": "application/json",
+					"cache-control": "public, max-age=300",
+					// Public data; the Studio's Rankings screen reads it from the browser.
+					"access-control-allow-origin": "*",
+				},
 			});
 		}
 
