@@ -59,7 +59,8 @@ const schema = [
 						<Button href={APP_URL} newTab>{signup.buttonLabel}</Button>
 						<Button href={demo.href} newTab={demoNewTab} variant="secondary">{demo.label}</Button>
 					</div>
-					<figure class="relative mt-6 w-full max-w-7xl lg:mt-14.75">
+					{/* The hero is text-center; the product mockup (and its step cards) draws left-aligned, as on the homepage. */}
+					<figure class="relative mt-6 w-full max-w-7xl text-left lg:mt-14.75">
 						<WorkflowMockup shortlistFlow={shortlistFlow} />
 						<figcaption class="sr-only">{hero.previewLabel}</figcaption>
 					</figure>

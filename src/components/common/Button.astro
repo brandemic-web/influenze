@@ -4,7 +4,7 @@ type Props = {
 	/** Accessible name when the visible label alone is vague, e.g. "Learn More". Should start with the visible label. */
 	ariaLabel?: string;
 	title?: string;
-	/** `secondary` is the header's look: white translucent blurred fill with a green ring. */
+	/** `secondary`: solid green fill that flips to the dark pill on hover, as the compare pages draw it. */
 	variant?: "primary" | "secondary";
 	/** Tighter padding and nowrap, so two buttons sit in one row on a narrow card. */
 	compact?: boolean;
@@ -39,17 +39,17 @@ const attributes = disabled
 	aria-label={ariaLabel}
 	title={title}
 	class:list={[
-		"group inline-flex rounded-full bg-linear-to-r from-brand-primary to-[#0F5B33] p-[1.5px] transition-[transform,--tw-gradient-from,--tw-gradient-to] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
+		"group inline-flex rounded-full bg-linear-to-r from-brand-primary p-[1.5px] transition-[transform,--tw-gradient-from,--tw-gradient-to] duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
 		!disabled && !secondary && "hover:from-brand-primary hover:to-brand-primary",
-		secondary && "bg-none",
+		secondary ? "to-brand-primary hover:to-[#0F5B33]" : "to-[#0F5B33]",
 		className,
 	]}
 >
 	<span class:list={[
-		"inline-flex w-full items-center justify-center rounded-full px-4 py-3 text-[0.75rem] leading-none text-white transition-colors duration-300 lg:text-xs lg:px-6 lg:py-4",
-		secondary ? "bg-white/15 ring-[1.5px] ring-inset ring-brand-primary backdrop-blur-md" : "bg-surface-pill",
+		"inline-flex w-full items-center justify-center rounded-full px-4 py-3 text-[0.75rem] leading-none transition-colors duration-300 lg:text-xs lg:px-6 lg:py-4",
+		secondary ? "bg-button-primary text-button-text" : "bg-surface-pill text-white",
 		compact && "whitespace-nowrap px-3.5 py-2.5 lg:px-6 lg:py-4",
-		!disabled && (secondary ? "group-hover:bg-white/25 group-hover:ring-brand-primary" : "group-hover:bg-brand-primary group-hover:text-button-text"),
+		!disabled && (secondary ? "group-hover:bg-surface-pill group-hover:text-white" : "group-hover:bg-brand-primary group-hover:text-button-text"),
 	]}>
 		<slot />
 	</span>
