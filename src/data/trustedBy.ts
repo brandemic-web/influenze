@@ -7,6 +7,7 @@ import iplixMedia from "../assets/images/home_page/trusted_by/iplix_media_logo.s
 import circuit from "../assets/images/home_page/trusted_by/circuit_logo.png";
 import contraband from "../assets/images/home_page/trusted_by/contraband_logo.svg";
 import lovetc from "../assets/images/home_page/trusted_by/lovetc_logo.svg";
+import divo from "../assets/images/home_page/trusted_by/divo_logo.png";
 import glenwalk from "../assets/images/home_page/trusted_by/the_glenwalk_logo.webp";
 
 /** Per-side spacing in design px; omitted sides are 0. */
@@ -79,5 +80,14 @@ export const TRUSTED_BY_LOGOS: TrustedByLogo[] = [
 		h: 70,
 		mobile: { width: 100, height: 17 },
 		desktop: { width: 190, height: 31 },
+	},
+	// 153×70 after cropping the transparent margin; the box follows that ratio.
+	{
+		src: divo,
+		alt: "Divo",
+		w: 153,
+		h: 70,
+		mobile: { width: 70, height: 32 },
+		desktop: { width: 112, height: 51 },
 	},
 ];

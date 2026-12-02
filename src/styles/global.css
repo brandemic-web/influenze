@@ -226,3 +226,8 @@
 .title-case :is(h1, h2, h3, h4) {
     text-transform: capitalize;
 }
+
+/* FAQ questions are full sentences, not titles: keep them as written. */
+.title-case summary :is(h1, h2, h3, h4) {
+    text-transform: none;
+}

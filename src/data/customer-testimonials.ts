@@ -1,4 +1,4 @@
-import divoLogo from "../assets/images/common/logos_and_icons/divo_logo.png";
+import divoLogo from "../assets/images/home_page/trusted_by/divo_logo.png";
 import hammerheadLogo from "../assets/images/home_page/trusted_by/hammerhead_logo.svg";
 import hyperLogo from "../assets/images/home_page/trusted_by/hyper_logo.svg";
 
