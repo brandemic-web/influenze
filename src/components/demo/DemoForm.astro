@@ -1,0 +1,107 @@
+---
+/**
+ * The /demo request form. Submits to the `demoRequest` server action (see
+ * src/actions/index.ts) through scripts/demo-form.ts; nothing here talks to Google.
+ * The Turnstile site key is public by design. The secrets never reach the page.
+ */
+import { PUBLIC_TURNSTILE_SITE_KEY } from "astro:env/client";
+import TwoTone from "../compare/TwoTone.astro";
+import Icon from "../app/common/Icon.astro";
+import { DEMO_PAGE } from "../../data/demo";
+
+const { form } = DEMO_PAGE;
+const fieldClass = "min-h-[max(44px,3rem)] w-full min-w-0 rounded-sm border border-purple-soft/35 bg-surface-dark/50 px-3.5 text-[length:max(1rem,16px)] text-white focus-visible:outline-2 focus-visible:outline-brand-primary aria-[invalid=true]:border-red-400";
+const errorClass = "text-[0.8125rem] leading-snug text-red-300 empty:hidden";
+---
+
+<form
+	id="demo-form"
+	aria-labelledby="demo-form-title"
+	data-demo-form
+	data-success-heading={form.success.heading}
+	data-success-message={form.success.message}
+	novalidate
+	class="relative min-w-0 rounded-[1.25rem] border border-white/15 bg-white/4 px-5 py-6 sm:p-8 md:max-lg:landscape:p-5 lg:p-10"
+>
+	<h2 id="demo-form-title" class="text-[clamp(1.5rem,8vw,2rem)] leading-[1.13] tracking-tight sm:text-3xl md:max-lg:landscape:text-xl lg:text-4xl">
+		<TwoTone text={form.heading} accentBlock />
+	</h2>
+
+	<div class="mt-6 grid gap-x-4 gap-y-4 text-xs sm:grid-cols-2 md:max-lg:landscape:text-[0.8125rem] lg:mt-8 lg:gap-x-5 lg:gap-y-6">
+		{form.fields.map((field) => (
+			<label class="flex min-w-0 flex-col gap-2">
+				<span>{field.label} <span class="text-brand-primary" aria-hidden="true">*</span></span>
+				<input
+					type={field.type}
+					name={field.name}
+					autocomplete={field.autocomplete}
+					inputmode={field.type === "tel" ? "tel" : undefined}
+					maxlength={field.maxlength}
+					required
+					aria-describedby={`demo-${field.name}-error`}
+					class:list={[fieldClass, "caret-brand-primary"]}
+				/>
+				<span id={`demo-${field.name}-error`} class={errorClass} data-error-for={field.name}></span>
+			</label>
+		))}
+		<div class="flex min-w-0 flex-col gap-2 sm:col-span-2">
+			<label for="demo-budget">{form.budget.label} <span class="text-brand-primary" aria-hidden="true">*</span></label>
+			{/* The native arrow can't be inset, so it is hidden and redrawn at the same 14px as the text's left edge. */}
+			<div class="relative">
+				<select
+					id="demo-budget"
+					name="spend"
+					required
+					aria-describedby="demo-spend-error"
+					class:list={[fieldClass, "cursor-pointer appearance-none pr-10 scheme-dark invalid:text-white/65"]}
+				>
+					<option value="" selected disabled>{form.budget.placeholder}</option>
+					{form.budget.options.map((option) => <option value={option}>{option}</option>)}
+				</select>
+				<svg class="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-white/70" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+			</div>
+			<span id="demo-spend-error" class={errorClass} data-error-for="spend"></span>
+		</div>
+	</div>
+
+	<fieldset class="mt-6 min-w-0 lg:mt-7" aria-describedby="demo-represent-error">
+		<legend class="text-xs">{form.roleLabel} <span class="text-brand-primary" aria-hidden="true">*</span></legend>
+		<div class="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+			{form.roles.map(({ label, icon }) => (
+				<label class="relative cursor-pointer">
+					<input type="radio" name="represent" value={label} class="peer sr-only" required />
+					<span class="flex h-full min-h-16 flex-col items-center justify-center gap-1.5 rounded-sm border border-purple-soft/25 bg-purple-deep/20 p-1.5 text-[0.875rem] text-white peer-checked:border-brand-primary peer-checked:bg-brand-primary/10 peer-checked:text-brand-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-primary hover:bg-purple-deep/35 lg:text-xs">
+						<Icon name={icon} size="1.125rem" />
+						{label}
+					</span>
+				</label>
+			))}
+		</div>
+		<span id="demo-represent-error" class:list={["mt-2 block", errorClass]} data-error-for="represent"></span>
+	</fieldset>
+
+	<!-- Honeypot: off-screen and out of the tab order. People never fill it; bots do. -->
+	<div class="absolute top-0 left-[-9999px] h-px w-px overflow-hidden" aria-hidden="true">
+		<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+	</div>
+
+	<input type="hidden" name="source" />
+
+	{PUBLIC_TURNSTILE_SITE_KEY && (
+		<div class="cf-turnstile mt-6 max-w-full overflow-hidden empty:mt-0" data-sitekey={PUBLIC_TURNSTILE_SITE_KEY} data-theme="dark" data-size="flexible" data-appearance="interaction-only"></div>
+	)}
+
+	<button type="submit" class="hover-dark-pill mt-6 inline-flex min-h-[max(44px,2.75rem)] cursor-pointer items-center justify-center rounded-full bg-button-primary px-6 py-3 text-xs font-semibold text-button-text disabled:cursor-progress disabled:opacity-60 lg:mt-8">
+		{form.submitLabel}
+	</button>
+	<p class="mt-3 text-[0.875rem] leading-relaxed text-white/80 empty:hidden" role="status" aria-live="polite" data-status></p>
+	<p class="mt-2 text-[0.875rem] leading-relaxed text-white/75">
+		{form.privacyLead} <a href="/privacy/" class="text-brand-primary underline underline-offset-2">{form.privacyLabel}</a>.
+	</p>
+</form>
+
+{PUBLIC_TURNSTILE_SITE_KEY && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>}
+
+<script>
+	import "../../scripts/demo-form";
+</script>

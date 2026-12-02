@@ -4,7 +4,7 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import sanity from "@sanity/astro";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { loadEnv } from "vite";
@@ -111,6 +111,7 @@ export default defineConfig({
               // no longer exist (500 on every page until a restart).
               "gsap",
               "gsap/ScrollTrigger",
+              "gsap/ScrollToPlugin",
               "gsap/SplitText",
               "swiper",
               "swiper/modules",
@@ -170,4 +171,17 @@ export default defineConfig({
   // transforms at request time and — with no `q` in the URL — returns lossless
   // WebP, which made every image roughly 7x its lossy size.
   adapter: cloudflare({ imageService: "compile" }),
+
+  // Demo-request form (/demo). The three secrets are read only inside the Worker
+  // (src/actions/index.ts) and are never bundled into client code. They are
+  // optional so a missing value fails that one request with a logged error rather
+  // than taking every Worker route down. The Turnstile site key is public by design.
+  env: {
+      schema: {
+          APPS_SCRIPT_URL: envField.string({ context: "server", access: "secret", optional: true }),
+          LEADS_SHARED_SECRET: envField.string({ context: "server", access: "secret", optional: true }),
+          TURNSTILE_SECRET_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+          PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: "client", access: "public", optional: true }),
+      },
+  },
 });

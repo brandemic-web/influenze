@@ -14,6 +14,7 @@ import creatorTwo from "../../assets/images/common/cta_section/cta_creator_two.p
 import creatorThree from "../../assets/images/common/cta_section/cta_creator_three.png";
 import creatorFour from "../../assets/images/common/cta_section/cta_creator_four.png";
 import followersChip from "../../assets/images/common/cta_section/followers_count.svg";
+import followersChipSvg from "../../assets/images/common/cta_section/followers_count.svg?raw";
 import followers570k from "../../assets/images/common/cta_section/followers_count_570k.png";
 import hyperLogo from "../../assets/images/common/cta_section/hyper_logo.svg";
 import brandemicLogo from "../../assets/images/common/cta_section/brandemic_logo.svg";
@@ -22,13 +23,41 @@ import shareIcon from "../../assets/images/common/logos_and_icons/share_icon_wit
 
 interface Props {
 	buttonLabel?: string;
+	id?: string;
+	copy?: { heading: string; note: string };
+	transparent?: boolean;
+	/**
+	 * Swaps the three floating creator photos (sunglasses, woman, orange). Photos
+	 * without a cut-out background get a fixed frame and are cropped to it.
+	 */
+	creators?: { sunglasses: ImageMetadata; woman: ImageMetadata; orange: ImageMetadata; followers?: string; logo?: ImageMetadata };
 }
 
-const { buttonLabel = "Free Trial" } = Astro.props;
+const { buttonLabel = "Free Trial", id, copy, transparent = false, creators } = Astro.props;
+const cropped = "size-full object-cover";
+
+// The chip's figure is drawn as outlines inside the SVG, so a different count means
+// replacing that one path with live text. The first fill path is the "Followers"
+// label, the second is the figure, centred in the space right of the divider.
+const followerChip = creators?.followers
+	? (() => {
+			let n = 0;
+			return followersChipSvg.replace(/<path [^>]*fill="#4928B3"[^>]*\/>/g, (path) =>
+				++n === 2
+					? `<text x="128.5" y="39.66" text-anchor="middle" font-size="30" font-weight="700" fill="#4928B3" style="font-family:var(--font-sans)">${creators.followers}</text>`
+					: path,
+			);
+		})()
+	: undefined;
 ---
 
 <section
-	class="relative overflow-hidden bg-background-primary py-35 lg:h-152.5 lg:py-0"
+	id={id}
+	class:list={[
+		"relative overflow-hidden py-35 lg:h-152.5 lg:py-0",
+		!transparent && "bg-background-primary",
+		id && "scroll-mt-24 lg:scroll-mt-36",
+	]}
 	aria-labelledby="cta-heading"
 	data-cta-section
 	data-cta-location="cta_band"
@@ -82,12 +111,12 @@ const { buttonLabel = "Free Trial" } = Astro.props;
 		</div>
 		{/* sunglasses creator */}
 		<div
-			class="cta-float absolute top-[40%] left-[-2%] w-20 rotate-[-11deg] rounded-md overflow-hidden lg:top-[12%] lg:left-[13%] lg:w-40"
+			class:list={["cta-float absolute top-[40%] left-[-2%] w-20 rotate-[-11deg] rounded-md overflow-hidden lg:top-[12%] lg:left-[13%] lg:w-40", creators && "aspect-11/10"]}
 			data-fx="28"
 			data-fy="16"
 			data-fr="6"
 		>
-			<Image src={creatorOne} alt="" loading="lazy" />
+			<Image src={creators?.sunglasses ?? creatorOne} alt="" loading="lazy" class:list={[creators && cropped, creators && "object-top"]} />
 		</div>
 		{/* plus icon */}
 		<div
@@ -100,12 +129,12 @@ const { buttonLabel = "Free Trial" } = Astro.props;
 		</div>
 		{/* woman creator */}
 		<div
-			class="cta-float absolute top-[14%] right-[3%] w-20 rotate-3 rounded-md overflow-hidden lg:top-[47%] lg:right-[12%] lg:w-25 lg:rounded-3 lg:rotate-[5deg] lg:z-10"
+			class:list={["cta-float absolute top-[14%] right-[3%] w-20 rotate-3 rounded-md overflow-hidden lg:top-[47%] lg:right-[12%] lg:w-25 lg:rounded-3 lg:rotate-[5deg] lg:z-10", creators && "aspect-square"]}
 			data-fx="-24"
 			data-fy="18"
 			data-fr="-6"
 		>
-			<Image src={creatorThree} alt="" loading="lazy" />
+			<Image src={creators?.woman ?? creatorThree} alt="" loading="lazy" class:list={[creators && cropped]} />
 		</div>
 		{/* orange creator */}
 		<div
@@ -114,16 +143,16 @@ const { buttonLabel = "Free Trial" } = Astro.props;
 			data-fy="20"
 			data-fr="5"
 		>
-			<Image src={creatorFour} alt="" loading="lazy" />
+			<Image src={creators?.orange ?? creatorFour} alt="" loading="lazy" class:list={[creators && cropped, creators && "object-[48%_40%]"]} />
 		</div>
 		{/* followers chip */}
 		<div
-			class="cta-float absolute bottom-[14%] right-[2%] w-22.5 -rotate-6 lg:bottom-auto lg:top-[17%] lg:right-[12%] lg:w-46.25 lg:rotate-[-10deg]"
+			class="cta-float absolute bottom-[14%] right-[2%] w-22.5 -rotate-6 lg:bottom-auto lg:top-[17%] lg:right-[12%] lg:w-46.25 lg:rotate-[-10deg] [&>svg]:h-auto [&>svg]:w-full"
 			data-fx="-28"
 			data-fy="12"
 			data-fr="-8"
 		>
-			<img src={followersChip.src} alt="" loading="lazy" />
+			{followerChip ? <Fragment set:html={followerChip} /> : <img src={followersChip.src} alt="" loading="lazy" />}
 		</div>
 		<div
 			class="cta-float lg:block absolute bottom-[16%] left-[8%] w-12.5 rotate-30 lg:top-[32%] lg:right-[10%] lg:bottom-auto lg:left-auto"
@@ -145,12 +174,12 @@ const { buttonLabel = "Free Trial" } = Astro.props;
 		</div>
 		{/* hyper logo */}
 		<div
-			class="cta-float hidden absolute bottom-[16%] left-[8%] w-22.5 rotate-[-20deg] lg:bottom-[20%] lg:left-[6%] lg:w-30 lg:block"
+			class:list={["cta-float hidden absolute bottom-[16%] left-[8%] w-22.5 lg:bottom-[20%] lg:left-[6%] lg:w-30 lg:block", creators?.logo ? "rotate-[-10deg]" : "rotate-[-20deg]"]}
 			data-fx="22"
 			data-fy="14"
 			data-fr="-6"
 		>
-			<img src={hyperLogo.src} alt="" loading="lazy" />
+			{creators?.logo ? <Image src={creators.logo} alt="" width={240} loading="lazy" /> : <img src={hyperLogo.src} alt="" loading="lazy" />}
 		</div>
 		<div
 			class="cta-float hidden lg:block absolute top-[65%] left-[15%] w-28.75 rotate-[-10deg]"
@@ -165,15 +194,17 @@ const { buttonLabel = "Free Trial" } = Astro.props;
 	<div
 		class="relative flex h-full flex-col items-center justify-center gap-3 lg:gap-10"
 	>
-		<h2
-			id="cta-heading"
-			data-cta-heading
-			class="text-center text-[2rem] capitalize text-white max-md:text-3xl lg:text-[3.625rem]"
-		>
-			Ready to get influenzed?
-		</h2>
-		<div data-cta-button>
+		<div class:list={["text-center", copy && "max-w-[45rem] px-6"]} data-cta-heading>
+			<h2
+				id="cta-heading"
+				class:list={["text-[2rem] text-white max-md:text-3xl lg:text-[3.625rem]", !copy && "capitalize"]}
+			>
+				{copy?.heading ?? "Ready to get influenzed?"}
+			</h2>
+		</div>
+		<div class:list={["text-center", copy && "max-w-[28rem] px-6"]} data-cta-button>
 			<Button href={APP_URL} newTab>{buttonLabel}</Button>
+			{copy && <p class="mt-3 text-[0.8125rem] leading-5 text-white/75 lg:text-[0.9375rem]">{copy.note}</p>}
 		</div>
 	</div>
 </section>
