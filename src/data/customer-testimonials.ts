@@ -1,4 +1,4 @@
-import divoLogo from "../assets/images/home_page/trusted_by/divo_logo.png";
+import divoLogo from "../assets/images/home_page/trusted_by/divo_logo.svg";
 import hammerheadLogo from "../assets/images/home_page/trusted_by/hammerhead_logo.svg";
 import hyperLogo from "../assets/images/home_page/trusted_by/hyper_logo.svg";
 
@@ -22,7 +22,7 @@ export const CUSTOMER_TESTIMONIALS = {
 		{
 			company: "Divo",
 			logo: divoLogo,
-			monochromeLogo: true,
+			monochromeLogo: false,
 			statement: "Go from a campaign brief to a creator shortlist.",
 			quote: "Influenze makes finding influencers easy. We go from a brief to a shortlist without the usual digging.",
 		},
