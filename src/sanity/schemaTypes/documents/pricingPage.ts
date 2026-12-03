@@ -39,6 +39,7 @@ export default defineType({
 		defineField({
 			name: "sliderRange",
 			title: "Slider range (₹)",
+			description: "Not used by the page: the slider runs from the first tier's entry price to the last tier's. Edit those under Pricing tiers.",
 			type: "object",
 			group: "heading",
 			fields: [
@@ -61,9 +62,15 @@ export default defineType({
 						defineField({ name: "name", title: "Name", type: "string" }),
 						defineField({
 							name: "minSpend",
-							title: "Entry monthly spend (₹)",
+							title: "Entry monthly price (₹ INR)",
 							type: "number",
-							description: "Inclusive lower bound of this tier's spend range.",
+							description: "Inclusive lower bound of this tier's spend range, in rupees. Credits are always worked out from this ₹ figure.",
+						}),
+						defineField({
+							name: "minSpendUsd",
+							title: "Entry monthly price ($ USD)",
+							type: "number",
+							description: "The price shown to USD visitors at this tier's entry point. Set it directly — it is not converted from the ₹ price. Prices between tiers are spread along the same slider position.",
 						}),
 						defineField({
 							name: "bonusPct",
@@ -80,18 +87,24 @@ export default defineType({
 						}),
 					],
 					preview: {
-						select: { title: "name", subtitle: "minSpend" },
-						prepare: ({ title, subtitle }) => ({
+						select: { title: "name", inr: "minSpend", usd: "minSpendUsd" },
+						prepare: ({ title, inr, usd }) => ({
 							title,
-							subtitle: subtitle ? `₹${subtitle}+` : undefined,
+							subtitle: inr ? `₹${inr}+${usd ? ` · $${usd}+` : ""}` : undefined,
 						}),
 					},
 				},
 			],
 		}),
 		defineField({
+			name: "quarterlyBonusPct",
+			title: "Quarterly billing bonus credits (%)",
+			type: "number",
+			group: "tiers",
+		}),
+		defineField({
 			name: "annualBonusPct",
-			title: "Annual billing bonus (%)",
+			title: "Annual billing bonus credits (%)",
 			type: "number",
 			group: "tiers",
 		}),
