@@ -7,19 +7,21 @@
 import { PUBLIC_TURNSTILE_SITE_KEY } from "astro:env/client";
 import TwoTone from "../compare/TwoTone.astro";
 import Icon from "../app/common/Icon.astro";
+import Button from "../common/Button.astro";
 import { DEMO_PAGE } from "../../data/demo";
+import { APP_URL } from "../../data/site";
 
 const { form } = DEMO_PAGE;
 const fieldClass = "min-h-[max(44px,3rem)] w-full min-w-0 rounded-sm border border-purple-soft/35 bg-surface-dark/50 px-3.5 text-[length:max(1rem,16px)] text-white focus-visible:outline-2 focus-visible:outline-brand-primary aria-[invalid=true]:border-red-400";
 const errorClass = "text-[0.8125rem] leading-snug text-red-300 empty:hidden";
 ---
 
+{/* method="post": a submit before the script loads must never put the visitor's details in the URL. */}
 <form
 	id="demo-form"
 	aria-labelledby="demo-form-title"
 	data-demo-form
-	data-success-heading={form.success.heading}
-	data-success-message={form.success.message}
+	method="post"
 	novalidate
 	class="relative min-w-0 rounded-[1.25rem] border border-white/15 bg-white/4 px-5 py-6 sm:p-8 md:max-lg:landscape:p-5 lg:p-10"
 >
@@ -98,6 +100,25 @@ const errorClass = "text-[0.8125rem] leading-snug text-red-300 empty:hidden";
 	<p class="mt-2 text-[0.875rem] leading-relaxed text-white/75">
 		{form.privacyLead} <a href="/privacy/" class="text-brand-primary underline underline-offset-2">{form.privacyLabel}</a>.
 	</p>
+
+	{/* Shown by scripts/demo-form once the request is saved; the fields above are hidden. */}
+	<div data-success-panel hidden class="flex flex-col items-center text-center">
+		<span class="grid size-14 place-items-center rounded-full border border-brand-primary/40 bg-brand-primary/10 text-brand-primary lg:size-16">
+			<Icon name="check" size="1.75rem" />
+		</span>
+		<h2 data-success-title tabindex="-1" class="mt-5 text-[clamp(1.5rem,7vw,2rem)] leading-[1.13] tracking-tight text-balance text-white outline-none lg:text-[2.25rem]">
+			{form.success.heading}
+		</h2>
+		<p class="mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-white/75 lg:text-[1.0625rem]">{form.success.message}</p>
+		<div class="mt-6 flex flex-wrap justify-center gap-3">
+			<Button href={APP_URL} newTab variant="secondary">
+				{form.success.claimLabel}
+				<svg class="ml-2 size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+			</Button>
+			<Button href="/">{form.success.homeLabel}</Button>
+		</div>
+		<p class="mt-6 w-full border-t border-white/10 pt-4 text-[0.8125rem] leading-relaxed text-white/60">{form.success.spamNote}</p>
+	</div>
 </form>
 
 {PUBLIC_TURNSTILE_SITE_KEY && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>}
@@ -105,3 +126,12 @@ const errorClass = "text-[0.8125rem] leading-snug text-red-300 empty:hidden";
 <script>
 	import "../../scripts/demo-form";
 </script>
+
+<style>
+	/* Thank-you state: a compact centred card instead of the full form-sized one. */
+	form[data-done] {
+		max-width: 30rem;
+		margin-inline: auto;
+		padding-block: 1.75rem;
+	}
+</style>

@@ -89,15 +89,14 @@ function initDemoForm() {
 				monthly_spend: String(data.get("spend") ?? ""),
 				page_path: location.pathname,
 			});
-			const title = document.createElement("h2");
-			title.className = "text-[clamp(1.5rem,8vw,2rem)] leading-[1.13] tracking-tight sm:text-3xl lg:text-4xl";
-			title.tabIndex = -1;
-			title.textContent = form.dataset.successHeading ?? "Thanks, your demo request is in.";
-			const note = document.createElement("p");
-			note.className = "mt-4 text-[0.875rem] leading-relaxed text-white/80";
-			note.textContent = form.dataset.successMessage ?? "";
-			form.replaceChildren(title, note);
-			title.focus();
+			// Swap the form for the thank-you panel that is already in the markup.
+			const panel = form.querySelector<HTMLElement>("[data-success-panel]");
+			form.querySelectorAll<HTMLElement>(":scope > :not([data-success-panel])").forEach((el) => (el.hidden = true));
+			form.dataset.done = "";
+			if (panel) {
+				panel.hidden = false;
+				panel.querySelector<HTMLElement>("[data-success-title]")?.focus();
+			}
 			return;
 		}
 

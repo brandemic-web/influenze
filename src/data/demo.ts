@@ -57,6 +57,9 @@ export const DEMO_PAGE = {
 		success: {
 			heading: "Thanks, your demo request is in.",
 			message: "We’ll email you within one business day to book a time.",
+			claimLabel: "Claim free credits",
+			homeLabel: "Back to home",
+			spamNote: "Didn’t get our email? Check your spam folder.",
 		},
 	},
 };
