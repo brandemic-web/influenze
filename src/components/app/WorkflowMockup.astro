@@ -62,37 +62,37 @@ const Creator = shortlistFlow ? ShortlistCreator : AnalyzedCreator;
 			reads this file's step numbers, so keep every StoryStep a literal.
 		*/}
 		<StoryStep step={1} active><Analyze /></StoryStep>
-		<StoryStep step={3}><Analyze results /></StoryStep>
+		<StoryStep step={3} lazy><Analyze results /></StoryStep>
 		{
 			shortlistFlow && (
 				<>
-					<StoryStep step={4}>
+					<StoryStep step={4} lazy>
 						<AddToListDialog count={3} adds="shortlist">
 							<Analyze results selected slot="backdrop" />
 						</AddToListDialog>
 					</StoryStep>
-					<StoryStep step={5}><Lists target="shortlist" /></StoryStep>
-					<StoryStep step={6}><ShortlistDetails /></StoryStep>
+					<StoryStep step={5} lazy><Lists target="shortlist" /></StoryStep>
+					<StoryStep step={6} lazy><ShortlistDetails /></StoryStep>
 				</>
 			)
 		}
-		<StoryStep step={7}><Creator tab="about" /></StoryStep>
-		<StoryStep step={8}><Creator tab="mediaKit" /></StoryStep>
-		<StoryStep step={9}>
+		<StoryStep step={7} lazy><Creator tab="about" /></StoryStep>
+		<StoryStep step={8} lazy><Creator tab="mediaKit" /></StoryStep>
+		<StoryStep step={9} lazy>
 			<AddToListDialog count={1}>
 				<Creator tab="mediaKit" slot="backdrop" />
 			</AddToListDialog>
 		</StoryStep>
-		<StoryStep step={10}><Lists /></StoryStep>
-		<StoryStep step={11}><ListDetails /></StoryStep>
-		<StoryStep step={12}><ListDetails compare /></StoryStep>
-		<StoryStep step={13}>
+		<StoryStep step={10} lazy><Lists /></StoryStep>
+		<StoryStep step={11} lazy><ListDetails /></StoryStep>
+		<StoryStep step={12} lazy><ListDetails compare /></StoryStep>
+		<StoryStep step={13} lazy>
 			<ExportDialog>
 				<ListDetails blurred slot="backdrop" />
 			</ExportDialog>
 		</StoryStep>
-		<StoryStep step={14}><ListDetails exported /></StoryStep>
-		<StoryStep step={15}><ShareModal /></StoryStep>
+		<StoryStep step={14} lazy><ListDetails exported /></StoryStep>
+		<StoryStep step={15} lazy><ShareModal /></StoryStep>
 
 		<WorkflowPointer />
 	</div>

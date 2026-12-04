@@ -45,7 +45,7 @@ const linkClass =
 					<li>
 						<a href={`#${section.id}`} class={linkClass}>
 							{section.number !== null && (
-								<span class="w-5 shrink-0 tabular-nums text-white/30">{section.number}.</span>
+								<span class="w-5 shrink-0 tabular-nums text-white/50">{section.number}.</span>
 							)}
 							<span>{section.title}</span>
 						</a>
@@ -62,14 +62,14 @@ const linkClass =
 	class="toc-rail sticky top-32 hidden max-h-[calc(100vh-10rem)] shrink-0 overflow-y-auto pr-4 lg:block lg:w-72"
 	data-legal-toc
 >
-	<h2 class="mb-5 text-[0.75rem] tracking-[0.14em] uppercase text-white/40">Contents</h2>
+	<h2 class="mb-5 text-[0.75rem] tracking-[0.14em] uppercase text-white/50">Contents</h2>
 	<ol class="flex flex-col">
 		{
 			sections.map((section) => (
 				<li>
 					<a href={`#${section.id}`} class={linkClass} data-toc-link={section.id}>
 						{section.number !== null && (
-							<span class="w-5 shrink-0 tabular-nums text-white/30">{section.number}.</span>
+							<span class="w-5 shrink-0 tabular-nums text-white/50">{section.number}.</span>
 						)}
 						<span>{section.title}</span>
 					</a>

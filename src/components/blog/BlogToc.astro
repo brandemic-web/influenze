@@ -38,7 +38,7 @@ const cardClass =
 						sections.map((section, i) => (
 							<li>
 								<a href={`#${section.id}`} class={linkClass}>
-									<span class="w-4 shrink-0 tabular-nums text-white/30">{i + 1}.</span>
+									<span class="w-4 shrink-0 tabular-nums text-white/50">{i + 1}.</span>
 									<span>{section.text}</span>
 								</a>
 							</li>
@@ -70,13 +70,13 @@ const cardClass =
 {/* Desktop: sticky column. Top offset clears the fixed header. */}
 <div class="sticky top-32 hidden h-fit shrink-0 lg:block lg:w-78">
 	<nav aria-label={label} class={`${cardClass} p-6`} data-legal-toc>
-		<h2 class="mb-4 text-[0.875rem] tracking-[0.14em] uppercase text-white/40">On this page</h2>
+		<h2 class="mb-4 text-[0.875rem] tracking-[0.14em] uppercase text-white/50">On this page</h2>
 		<ol class="toc-rail flex max-h-[calc(100vh-32rem)] flex-col overflow-y-auto pr-1">
 			{
 				sections.map((section, i) => (
 					<li>
 						<a href={`#${section.id}`} class={linkClass} data-toc-link={section.id}>
-							<span class="w-4 shrink-0 tabular-nums text-white/30">{i + 1}.</span>
+							<span class="w-4 shrink-0 tabular-nums text-white/50">{i + 1}.</span>
 							<span>{section.text}</span>
 						</a>
 					</li>

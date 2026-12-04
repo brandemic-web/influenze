@@ -13,9 +13,11 @@ export const WHY_INFLUENZE_HEADING = {
 	accent: "every influencer Campaign",
 };
 
-export const WHY_INFLUENZE_BUTTON = "Learn More";
-/** What screen readers and search engines hear for the default button, which "Learn More" alone doesn't say. */
-export const WHY_INFLUENZE_BUTTON_ARIA = "Learn more about Influenze.ai features";
+// Not "Learn More": Lighthouse's SEO audit rejects generic link text outright, and the
+// label has to say where the link goes.
+export const WHY_INFLUENZE_BUTTON = "Explore Features";
+/** What screen readers hear for the default button; starts with the visible label so voice control still matches. */
+export const WHY_INFLUENZE_BUTTON_ARIA = "Explore Features of Influenze.ai";
 
 export const WHY_INFLUENZE_STEPS: WhyInfluenzeStep[] = [
 	{

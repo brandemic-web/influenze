@@ -244,7 +244,45 @@ function initWorkflow(mockup: HTMLElement) {
 }
 
 export function initWorkflowTimeline() {
-	document.querySelectorAll<HTMLElement>("[data-workflow]").forEach(initWorkflow);
+	document.querySelectorAll<HTMLElement>("[data-workflow]").forEach((mockup) => {
+		// Reduced motion only ever shows screen 3 (see initWorkflow), so that is the
+		// one to stamp out; the rest of the story is never played.
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			stampScreens(mockup.querySelector('[data-wf-screen="3"]'));
+			initWorkflow(mockup);
+			return;
+		}
+		// Everything but screen 1 ships as a <template> (StoryStep `lazy`), and building
+		// the fifteen-beat timeline measures every screen. Both used to land before the
+		// first frame and held back FCP/LCP on phones, so they wait until it has painted,
+		// and the screens go in one at a time so no single task is long.
+		afterFirstPaint(() => {
+			const pending = Array.from(mockup.querySelectorAll<HTMLTemplateElement>("template[data-wf-lazy]"));
+			const next = () => {
+				const template = pending.shift();
+				if (!template) return initWorkflow(mockup);
+				template.replaceWith(template.content);
+				whenIdle(next);
+			};
+			next();
+		});
+	});
+}
+
+/** Replaces a screen's `<template>` with its markup. Idempotent: no template, nothing to do. */
+function stampScreens(screen: Element | null) {
+	const template = screen?.querySelector<HTMLTemplateElement>("template[data-wf-lazy]");
+	template?.replaceWith(template.content);
+}
+
+function whenIdle(task: () => void) {
+	if ("requestIdleCallback" in window) window.requestIdleCallback(task, { timeout: 1000 });
+	else setTimeout(task, 50);
+}
+
+/** Runs `task` once the browser has painted and has a quiet moment — never before the first frame. */
+function afterFirstPaint(task: () => void) {
+	requestAnimationFrame(() => setTimeout(() => whenIdle(task), 0));
 }
 
 initWorkflowTimeline();
