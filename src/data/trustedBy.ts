@@ -9,6 +9,7 @@ import contraband from "../assets/images/home_page/trusted_by/contraband_logo.sv
 import lovetc from "../assets/images/home_page/trusted_by/lovetc_logo.svg";
 import divo from "../assets/images/home_page/trusted_by/divo_logo.svg";
 import glenwalk from "../assets/images/home_page/trusted_by/the_glenwalk_logo.webp";
+import snitch from "../assets/images/home_page/trusted_by/Snitch_logo.svg";
 
 /** Per-side spacing in design px; omitted sides are 0. */
 export interface TrustedByBox {
@@ -89,5 +90,14 @@ export const TRUSTED_BY_LOGOS: TrustedByLogo[] = [
 		h: 718,
 		mobile: { width: 70, height: 32 },
 		desktop: { width: 112, height: 51 },
+	},
+	// Artwork is 300×47; the box follows that ratio.
+	{
+		src: snitch,
+		alt: "Snitch",
+		w: 300,
+		h: 47,
+		mobile: { width: 104, height: 16 },
+		desktop: { width: 220, height: 34 },
 	},
 ];
