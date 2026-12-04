@@ -94,14 +94,14 @@ const body = "block text-[0.875rem] leading-[1.8] text-white/65 lg:text-[1rem]";
 					<dl class="mt-6 grid gap-x-6 gap-y-3 rounded-md border border-white/10 bg-surface-dark p-5 sm:grid-cols-[8rem_1fr] lg:mt-7 lg:p-7">
 						{section.contact.map((row) => (
 							<>
-								<dt class="text-[0.8125rem] leading-[1.8] text-white/40 lg:text-[0.9375rem]">
+								<dt class="text-[0.8125rem] leading-[1.8] text-white/50 lg:text-[0.9375rem]">
 									{row.label}
 								</dt>
 								<dd class="text-[0.875rem] leading-[1.8] text-white/80 max-sm:-mt-2.5 lg:text-[1rem]">
 									{row.href ? (
 										<a
 											href={row.href}
-											class="text-brand-primary underline-offset-4 hover:underline"
+											class="text-brand-primary underline underline-offset-4 hover:decoration-2"
 										>
 											{row.value}
 										</a>

@@ -107,6 +107,8 @@ const logos: Logo[] = [...localLogos, ...sanityLogos];
 	.trusted-logo {
 		width: var(--logo-w, 6.25rem);
 		height: var(--logo-h, 2rem);
+		/* Rasters (the Iplix and Glenwalk WebPs) keep their own ratio inside the shared box. */
+		object-fit: contain;
 	}
 
 	/* `lg` — kept in sync with scripts/breakpoints.ts. Padding and margin land

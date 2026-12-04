@@ -5,6 +5,7 @@ import creatorThree from "../../assets/images/featured_page/hero_section/creator
 import creatorFour from "../../assets/images/featured_page/hero_section/creator_four.png";
 import creatorFive from "../../assets/images/featured_page/hero_section/creator_five.png";
 import creatorSix from "../../assets/images/featured_page/hero_section/creator_six.png";
+import { getImage } from "astro:assets";
 import { getFeaturesPage } from "../../sanity/lib/queries";
 import { getPerspectiveCookie } from "../../lib/draft-mode";
 import { urlFor } from "../../sanity/lib/image";
@@ -24,10 +25,26 @@ const subcopy =
 				trail: " across Instagram, TikTok and YouTube using audience intelligence, fraud detection and performance signals.",
 			};
 
-const localCreators = [creatorOne, creatorTwo, creatorThree, creatorFour, creatorFive, creatorSix].map(
-	(img) => ({ src: img.src, alt: "" }),
+// Never `img.src` on the raw PNGs: they are 2–3 MB each (~14 MB for the six) and the
+// browser would download them at full size to paint a 315px card. getImage() re-encodes
+// at build time to the two widths the strip is drawn at (160px phone, 315px desktop, 2x).
+const CARD_WIDTHS = [320, 630];
+type CreatorImage = { src: string; alt: string; srcset?: string; width?: number; height?: number };
+const localCreators: CreatorImage[] = await Promise.all(
+	[creatorOne, creatorTwo, creatorThree, creatorFour, creatorFive, creatorSix].map(async (source) => {
+		const [small, large] = await Promise.all(
+			CARD_WIDTHS.map((width) => getImage({ src: source, width, format: "webp", quality: 78 })),
+		);
+		return {
+			src: large.src,
+			srcset: `${small.src} ${CARD_WIDTHS[0]}w, ${large.src} ${CARD_WIDTHS[1]}w`,
+			width: large.attributes.width as number,
+			height: large.attributes.height as number,
+			alt: "",
+		};
+	}),
 );
-const sanityCreators = (features?.hero?.creatorImages ?? [])
+const sanityCreators: CreatorImage[] = (features?.hero?.creatorImages ?? [])
 	.filter((c) => c?.image)
 	.map((c) => ({ src: urlFor(c.image as never).width(630).url(), alt: c.alt || "" }));
 const creators = [...localCreators, ...sanityCreators];
@@ -110,16 +127,21 @@ const displacementDataUri = `data:image/svg+xml;base64,${btoa(displacementMap)}`
 
 	{/* full-bleed creator photo strip; the liquid-glass lens overlays it (prototype) */}
 	<div class="creator-stage relative mt-8 lg:mt-24">
-		{/* GSAP marquee track: creators rendered twice for a seamless infinite loop */}
+		{/* GSAP marquee track: creators rendered twice for a seamless infinite loop. The second copy is lazy — it stays off-screen until the first has scrolled by. */}
 		<div class="creator-track flex w-max gap-3 lg:gap-5">
 			{
 				[...creators, ...creators].map((creator, i) => (
 					<img
 						src={creator.src}
+						srcset={creator.srcset}
+						sizes={creator.srcset ? "(min-width: 1024px) 20rem, 10rem" : undefined}
+						width={creator.width}
+						height={creator.height}
 						alt={creator.alt}
 						aria-hidden={i >= creators.length ? "true" : undefined}
 						class="w-40 shrink-0 rounded-sm object-cover lg:w-78.75 lg:rounded-[1.25rem]"
-						loading="eager"
+						loading={i >= creators.length ? "lazy" : "eager"}
+						decoding="async"
 					/>
 				))
 			}

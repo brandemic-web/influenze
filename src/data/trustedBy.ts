@@ -3,7 +3,7 @@ import hammerhead from "../assets/images/home_page/trusted_by/hammerhead_logo.sv
 import brandemic from "../assets/images/home_page/trusted_by/brandemic_logo.svg";
 import hyper from "../assets/images/home_page/trusted_by/hyper_logo.svg";
 import owled from "../assets/images/home_page/trusted_by/owled_logo.svg";
-import iplixMedia from "../assets/images/home_page/trusted_by/iplix_media_logo.svg";
+import iplixMedia from "../assets/images/home_page/trusted_by/iplix_media_logo.webp";
 import circuit from "../assets/images/home_page/trusted_by/circuit_logo.png";
 import contraband from "../assets/images/home_page/trusted_by/contraband_logo.svg";
 import lovetc from "../assets/images/home_page/trusted_by/lovetc_logo.svg";

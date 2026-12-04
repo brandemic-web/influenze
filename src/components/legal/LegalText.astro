@@ -18,7 +18,7 @@ const parts = splitEmails(text);
 <span class={className}>{
 	parts.map((part) =>
 		part.email ? (
-			<a href={`mailto:${part.value}`} class="text-brand-primary underline-offset-4 hover:underline">
+			<a href={`mailto:${part.value}`} class="text-brand-primary underline underline-offset-4 hover:decoration-2">
 				{part.value}
 			</a>
 		) : (
