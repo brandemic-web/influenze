@@ -63,6 +63,7 @@ export const pricingPageQuery = groq`*[_type == "pricingPage"][0]{
 	sliderRange,
 	tiers,
 	annualBonusPct,
+	quarterlyBonusPct,
 	customPlan,
 	priceNote,
 	planFeatures,
@@ -74,6 +75,17 @@ export const pricingPageQuery = groq`*[_type == "pricingPage"][0]{
 export interface PricingPageDoc {
 	seo?: SeoDoc;
 	scripts?: ScriptsDoc;
+	tiers?: {
+		id?: string;
+		name?: string;
+		minSpend?: number;
+		minSpendUsd?: number;
+		bonusPct?: number;
+		custom?: boolean;
+	}[];
+	annualBonusPct?: number;
+	quarterlyBonusPct?: number;
+	priceNote?: string;
 	useCasesSplit?: { title?: string; points?: string[] }[];
 }
 
