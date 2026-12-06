@@ -14,11 +14,19 @@ interface Props {
 	 * from there; everything without it is hidden by `app-tokens.css`.
 	 */
 	active?: boolean;
+	/**
+	 * Ships the screen inside a `<template>` so it costs nothing to parse, style or
+	 * lay out until the walkthrough opens it — scripts/home-page/workflow stamps it
+	 * out after first paint. The hero carries fifteen screens (~5,000 nodes) of
+	 * which one is visible; without this, the other fourteen dominate mobile FCP/LCP.
+	 * Only for steps hidden on first paint: no script, no screen, as before.
+	 */
+	lazy?: boolean;
 }
 
-const { step, active = false } = Astro.props;
+const { step, active = false, lazy = false } = Astro.props;
 ---
 
 <div class="absolute inset-0" data-wf-screen={step} data-wf-active={active ? "" : undefined}>
-	<slot />
+	{lazy ? <template data-wf-lazy><slot /></template> : <slot />}
 </div>

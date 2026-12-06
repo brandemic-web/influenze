@@ -47,7 +47,7 @@ const sections = doc.sections.map((section) => ({
 					siblings.map((page, i) => (
 						<>
 							{i > 0 && (i === siblings.length - 1 ? " and " : ", ")}
-							<a href={page.href} class="text-brand-primary underline-offset-4 hover:underline">
+							<a href={page.href} class="text-brand-primary underline underline-offset-4 hover:decoration-2">
 								{page.label}
 							</a>
 						</>

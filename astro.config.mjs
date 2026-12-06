@@ -82,6 +82,14 @@ export default defineConfig({
       port: 1234,
   },
 
+  // The whole stylesheet is ~28 KB (about 6 KB gzipped). As a separate file it blocks
+  // first paint behind its own round trip — ~750 ms of mobile FCP/LCP in Lighthouse —
+  // so it ships inside the HTML instead. Pages are static and the HTML is revalidated,
+  // so nothing is lost to caching.
+  build: {
+      inlineStylesheets: "always",
+  },
+
   // Astro's dev-only toolbar (the floating icon cluster bottom-left in
   // `astro dev`) — off by request, unrelated to Sanity.
   devToolbar: {
