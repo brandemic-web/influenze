@@ -21,6 +21,9 @@ export const SPEND_OPTIONS = [
 ] as const;
 export const REPRESENT_OPTIONS = ["Agency", "Brand", "Creators"] as const;
 
+/** Shown by the server and on blur when the email is a personal or throwaway address. */
+export const WORK_EMAIL_ERROR = "Please use your work email";
+
 export const DEMO_PAGE = {
 	title: "Request a personalised demo | Influenze.ai",
 	description: "Request a 30-minute walkthrough of Influenze.ai for your brand, agency or creator roster.",
