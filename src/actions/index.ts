@@ -6,8 +6,8 @@
 import { ActionError, defineAction } from "astro:actions";
 import { z } from "astro/zod";
 import { APPS_SCRIPT_URL, LEADS_SHARED_SECRET, TURNSTILE_SECRET_KEY } from "astro:env/server";
-import { REPRESENT_OPTIONS, SPEND_OPTIONS } from "../data/demo";
-import { emailType } from "../lib/email-type";
+import { REPRESENT_OPTIONS, SPEND_OPTIONS, WORK_EMAIL_ERROR } from "../data/demo";
+import { emailType, isWorkEmail } from "../lib/email-type";
 import { appendToSheet } from "../lib/sheets";
 import { verifyTurnstile } from "../lib/turnstile";
 
@@ -22,7 +22,8 @@ export const server = {
 				.max(100, "Name is too long")
 				.regex(/^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u, "Use letters only in your name"),
 			company: z.string({ error: "Enter your company name" }).trim().min(2, "Enter your company name").max(120, "Company name is too long"),
-			email: z.string({ error: "Enter your work email" }).trim().toLowerCase().max(254, "Email is too long").pipe(z.email("Enter a valid work email")),
+			email: z.string({ error: "Enter your work email" }).trim().toLowerCase().max(254, "Email is too long").pipe(z.email("Enter a valid work email"))
+				.refine(isWorkEmail, WORK_EMAIL_ERROR),
 			phone: z
 				.string({ error: "Enter your phone number" })
 				.trim()

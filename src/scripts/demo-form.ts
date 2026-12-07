@@ -4,6 +4,8 @@
  * validated again on the server; this only makes the feedback immediate.
  */
 import { actions, isInputError } from "astro:actions";
+import { WORK_EMAIL_ERROR } from "../data/demo";
+import { isWorkEmail } from "../lib/email-type";
 import { PARAMS, savedTouch, sendEvent } from "./analytics";
 
 interface TurnstileApi {
@@ -61,9 +63,32 @@ function initDemoForm() {
 		button.textContent = sending ? "Sending…" : label;
 	};
 
+	// Flag a personal address while it's typed, picked from autofill, or left; the server rejects it anyway.
+	const email = form.querySelector<HTMLInputElement>('input[name="email"]');
+	const emailError = form.querySelector<HTMLElement>('[data-error-for="email"]');
+	/** True, with the error shown, when the field holds a personal address. */
+	const flagPersonalEmail = (): boolean => {
+		if (!email) return false;
+		const value = email.value.trim();
+		const personal = /@[^@\s]+\.[a-z]{2,}$/i.test(value) && !isWorkEmail(value);
+		if (personal) {
+			if (emailError) emailError.textContent = WORK_EMAIL_ERROR;
+			email.setAttribute("aria-invalid", "true");
+		} else if (emailError?.textContent === WORK_EMAIL_ERROR) {
+			emailError.textContent = "";
+			email.removeAttribute("aria-invalid");
+		}
+		return personal;
+	};
+	for (const type of ["input", "change", "blur"]) email?.addEventListener(type, flagPersonalEmail);
+
 	form.addEventListener("submit", async (event) => {
 		event.preventDefault();
 		clearErrors();
+		if (flagPersonalEmail()) {
+			email?.focus();
+			return;
+		}
 
 		source.value = requestSource();
 
