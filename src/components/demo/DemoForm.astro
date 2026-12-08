@@ -31,20 +31,25 @@ const errorClass = "text-[0.8125rem] leading-snug text-red-300 empty:hidden";
 
 	<div class="mt-6 grid gap-x-4 gap-y-4 text-xs sm:grid-cols-2 md:max-lg:landscape:text-[0.8125rem] lg:mt-8 lg:gap-x-5 lg:gap-y-6">
 		{form.fields.map((field) => (
-			<label class="flex min-w-0 flex-col gap-2">
-				<span>{field.label} <span class="text-brand-primary" aria-hidden="true">*</span></span>
+			// A div with label[for], not a wrapping <label>: the phone field's country
+			// picker puts a button first inside it, and a wrapping label forwards every
+			// click there, reopening the list the moment a country is chosen.
+			<div class="flex min-w-0 flex-col gap-2">
+				<label for={`demo-${field.name}`}>{field.label} <span class="text-brand-primary" aria-hidden="true">*</span></label>
 				<input
+					id={`demo-${field.name}`}
 					type={field.type}
 					name={field.name}
 					autocomplete={field.autocomplete}
 					inputmode={field.type === "tel" ? "tel" : undefined}
 					maxlength={field.maxlength}
+					placeholder={"placeholder" in field ? field.placeholder : undefined}
 					required
 					aria-describedby={`demo-${field.name}-error`}
-					class:list={[fieldClass, "caret-brand-primary"]}
+					class:list={[fieldClass, "caret-brand-primary placeholder:text-white/35"]}
 				/>
 				<span id={`demo-${field.name}-error`} class={errorClass} data-error-for={field.name}></span>
-			</label>
+			</div>
 		))}
 		<div class="flex min-w-0 flex-col gap-2 sm:col-span-2">
 			<label for="demo-budget">{form.budget.label} <span class="text-brand-primary" aria-hidden="true">*</span></label>
@@ -128,6 +133,30 @@ const errorClass = "text-[0.8125rem] leading-snug text-red-300 empty:hidden";
 </script>
 
 <style>
+	/* Country picker (scripts/phone-input.ts) in the form's dark palette. Global, not
+	   scoped to the form: on phones the list opens fullscreen, attached to <body>. */
+	:global(.iti),
+	:global(.iti--detached-country-selector) {
+		--iti-border-color: rgb(255 255 255 / 0.12);
+		--iti-country-selector-bg: var(--color-surface-dark);
+		--iti-hover-color: rgb(255 255 255 / 0.08);
+		--iti-icon-color: rgb(255 255 255 / 0.6);
+		color: white;
+	}
+	:global(.iti__dropdown-content) {
+		border: 1px solid rgb(192 175 247 / 0.35);
+		border-radius: 0.5rem;
+		background: var(--color-surface-dark);
+	}
+	:global(.iti__search-input) {
+		background: transparent;
+		color: white;
+		font-size: max(1rem, 16px);
+	}
+	:global(.iti__dial-code) {
+		color: rgb(255 255 255 / 0.55);
+	}
+
 	/* Thank-you state: a compact centred card instead of the full form-sized one. */
 	form[data-done] {
 		max-width: 30rem;
