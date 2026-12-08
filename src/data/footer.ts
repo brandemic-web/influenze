@@ -11,8 +11,8 @@ export interface FooterColumn {
 }
 
 /**
- * Two columns: quick links, then the legal pages. Every href resolves — a real
- * route or the DotMe site — so nothing here is a placeholder.
+ * Two columns: quick links, then the legal pages. Every href resolves to a real
+ * route, so nothing here is a placeholder.
  */
 export const FOOTER_COLUMNS: FooterColumn[] = [
 	{
@@ -21,7 +21,6 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
 			{ label: "Pricing", href: "/pricing/" },
 			{ label: "Features", href: "/features/" },
 			{ label: "Resources", href: "/blog/" },
-			{ label: "DotMe", href: "https://www.dotme.in/", newTab: true },
 			{ label: "Contact Us", href: "/contact/" },
 		],
 	},
@@ -55,3 +54,16 @@ export const USE_CASES_COLUMN: FooterColumn = {
 		{ label: "E-Commerce", href: "#" },
 	],
 };
+
+export interface FooterSocial {
+	label: string;
+	href: string;
+	/** Which inline glyph Footer.astro draws. */
+	icon: "instagram" | "linkedin";
+}
+
+// TODO confirm: these handles are assumed, not taken from a live profile.
+export const FOOTER_SOCIALS: FooterSocial[] = [
+	{ label: "Instagram", href: "https://www.instagram.com/influenze.ai/", icon: "instagram" },
+	{ label: "LinkedIn", href: "https://www.linkedin.com/company/influenze-ai/", icon: "linkedin" },
+];

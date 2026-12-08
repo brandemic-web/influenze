@@ -102,7 +102,7 @@ export const GRIEVANCE_ROWS: LegalContactRow[] = [
 export const LEGAL_PAGES = [
 	{ label: "Terms of Service", href: "/terms/" },
 	{ label: "Privacy Policy", href: "/privacy/" },
-	{ label: "Cancellation and Refund Policy", href: "/refund-policy/" },
+	{ label: "Refund Policy", href: "/refund-policy/" },
 	{ label: "Contact Us", href: "/contact/" },
 ];
 

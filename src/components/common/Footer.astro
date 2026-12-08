@@ -4,7 +4,8 @@ import bolt from "../../assets/images/common/logos_and_icons/footer_logo.webp";
 import wordmark from "../../assets/images/common/logos_and_icons/footer_text.png";
 import gradientBg from "../../assets/images/common/decor/footer_gradient_mask.svg";
 import influenze_mobile from "../../assets/images/common/logos_and_icons/influenze_wordmark_mobile.png";
-import { FOOTER_COLUMNS } from "../../data/footer";
+import { SITE } from "../../data/site";
+import { FOOTER_COLUMNS, FOOTER_SOCIALS } from "../../data/footer";
 
 interface Props { class?: string }
 
@@ -65,6 +66,42 @@ const { class: className } = Astro.props;
 					</nav>
 				))
 			}
+		</div>
+
+		{/*
+			Social icons. Mobile shares the columns' left inset so they line up under
+			Quick Links and Legal; desktop right-aligns them.
+		*/}
+		<div class="relative pl-[min(13rem,53vw)] pr-6 pb-8 sm:pr-12 lg:mt-12 lg:pl-150 lg:pr-25 lg:pb-10">
+			<div class="flex lg:justify-end">
+				<ul class="flex gap-3 lg:gap-4" aria-label="Social media">
+					{
+						FOOTER_SOCIALS.map((social) => (
+							<li>
+								<a
+									href={social.href}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={`${SITE.name} on ${social.label}`}
+									class="flex size-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white/80 transition-colors hover:bg-white/20 hover:text-white lg:size-12 lg:rounded-xl"
+								>
+									{social.icon === "instagram" ? (
+										<svg viewBox="0 0 24 24" class="size-4.5 lg:size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<rect x="3" y="3" width="18" height="18" rx="5" />
+											<circle cx="12" cy="12" r="4" />
+											<circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
+										</svg>
+									) : (
+										<svg viewBox="0 0 24 24" class="size-4.5 lg:size-6" fill="currentColor" aria-hidden="true">
+											<path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" />
+										</svg>
+									)}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
 		</div>
 
 		<div
