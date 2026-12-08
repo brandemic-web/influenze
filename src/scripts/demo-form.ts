@@ -7,6 +7,7 @@ import { actions, isInputError } from "astro:actions";
 import { WORK_EMAIL_ERROR } from "../data/demo";
 import { isWorkEmail } from "../lib/email-type";
 import { PARAMS, savedTouch, sendEvent } from "./analytics";
+import { initPhoneInput } from "./phone-input";
 
 interface TurnstileApi {
 	reset: (widget?: string | HTMLElement) => void;
@@ -45,6 +46,8 @@ function initDemoForm() {
 	const widget = form.querySelector<HTMLElement>(".cf-turnstile");
 	const source = form.querySelector<HTMLInputElement>('input[name="source"]')!;
 	const label = button.textContent;
+	const phoneField = form.querySelector<HTMLInputElement>('input[name="phone"]');
+	const phoneInput = phoneField ? initPhoneInput(phoneField) : null;
 
 	const showStatus = (text: string, isError: boolean) => {
 		status.textContent = text;
@@ -97,7 +100,10 @@ function initDemoForm() {
 
 		let error;
 		try {
-			({ error } = await actions.demoRequest(new FormData(form)));
+			const data = new FormData(form);
+			// Send the full international number (+44 7700…), not just what was typed beside the flag.
+			if (phoneInput) data.set("phone", phoneInput.fullNumber());
+			({ error } = await actions.demoRequest(data));
 		} catch {
 			setSending(false);
 			showStatus("We couldn't reach the server. Check your connection and try again.", true);

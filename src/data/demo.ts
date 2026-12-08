@@ -21,6 +21,12 @@ export const SPEND_OPTIONS = [
 ] as const;
 export const REPRESENT_OPTIONS = ["Agency", "Brand", "Creators"] as const;
 
+/** The phone field's country picker: India first, then the markets we sell to most. */
+export const PHONE_INPUT = {
+	initialCountry: "in",
+	countryOrder: ["in", "us", "gb", "ae", "sg", "au"],
+} as const;
+
 /** Shown by the server and on blur when the email is a personal or throwaway address. */
 export const WORK_EMAIL_ERROR = "Please use your work email";
 
@@ -41,7 +47,9 @@ export const DEMO_PAGE = {
 			{ name: "name", label: "Name", autocomplete: "name", type: "text", maxlength: 100 },
 			{ name: "company", label: "Company name", autocomplete: "organization", type: "text", maxlength: 120 },
 			{ name: "email", label: "Work email", autocomplete: "email", type: "email", maxlength: 254 },
-			{ name: "phone", label: "Phone number", autocomplete: "tel", type: "tel", maxlength: 20 },
+			// Outside India the number needs its country code; the placeholder shows the shape
+			// (scripts/phone-input.ts drops it once the country picker supplies the code).
+			{ name: "phone", label: "Phone number", autocomplete: "tel", type: "tel", maxlength: 20, placeholder: "+91 98765 43210" },
 		] as const,
 		roleLabel: "Who do you represent?",
 		roles: [
