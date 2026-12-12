@@ -6,6 +6,6 @@ export const prerender = false;
 // Worker rather than public/: Workers Assets 307-redirects any static `/x.html` to
 // `/x`, and Meta's checker needs the code at this exact URL with a 200.
 export const GET: APIRoute = () =>
-	new Response("0c1iktlwdr215waaw7lafu7j5g5xjp", {
+	new Response("jwq5es51n1rc9kts57l1ieildp7oei", {
 		headers: { "Content-Type": "text/html; charset=utf-8" },
 	});
