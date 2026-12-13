@@ -18,7 +18,13 @@
  *   data-dot          per-tier stop (data-pos = % along track)
  *   data-field        element bound to a derived value (price/credits/…)
  *   data-panel        "price" | "custom" — which body the active tier shows
- *   data-annual-toggle / data-annual-knob   the annual-billing switch
+ *   data-currency-btn   ₹/$ switch buttons (data-currency-btn="INR" | "USD")
+ *   data-period-btn     Monthly / Quarterly / Annually buttons (data-period-btn = id)
+ *   data-cur            wraps a per-currency copy of a price; CSS shows the active one
+ *
+ * The visitor's currency lives on <html data-currency> and is set by the inline script
+ * below before first paint, so prices never flash the wrong currency. See
+ * pricingPlans.ts for the switch and the detection rules.
  */
 import { Image } from "astro:assets";
 import bolt from "../../assets/images/common/logos_and_icons/footer_logo.webp";
@@ -26,19 +32,16 @@ import wave from "../../assets/images/common/decor/wave_bg.svg";
 import { APP_URL } from "../../data/site";
 import {
   PRICING_HEADING,
-  PRICING_TIERS,
-  DEFAULT_SPEND,
-  SLIDER_MIN,
-  SLIDER_MAX,
   PLAN_FEATURES,
   CREDIT_COSTS,
   CUSTOM_PLAN,
-  PRICE_NOTE,
-  ANNUAL_LABEL,
-  ANNUAL_BONUS_PCT,
+  BILLING_PERIODS,
   CREDITS_ROLLOVER,
   SUBSCRIBE_LABEL,
 } from "../../data/pricing";
+import { getPricingPage } from "../../sanity/lib/queries";
+import { getPerspectiveCookie } from "../../lib/draft-mode";
+import { resolvePricingConfig } from "../../lib/pricing-config";
 import {
   stopPositions,
   VISIBLE_DOTS,
@@ -48,6 +51,7 @@ import {
   bonusLabel,
   formatPrice,
   formatAmount,
+  priceFor,
 } from "../../scripts/pricing-page/pricingModel";
 
 /**
@@ -68,21 +72,38 @@ const { embedded = false, class: sectionClass, heading = PRICING_HEADING, includ
 const HeadingTag = embedded ? "h2" : "h1";
 const brandSplit = (t: string) => t.split(/(Influenze\.ai)/);
 
-const tiersJson = JSON.stringify(PRICING_TIERS);
-const stops = stopPositions();
+// Prices come from Sanity's Pricing Page where set, else src/data/pricing.ts.
+const { data: pricingDoc } = await getPricingPage(getPerspectiveCookie(Astro.cookies));
+const { tiers: PRICING_TIERS, periodBonus, priceNote: PRICE_NOTE } = resolvePricingConfig(pricingDoc);
+const SLIDER_MIN = PRICING_TIERS[0].minSpend;
+const SLIDER_MAX = PRICING_TIERS[PRICING_TIERS.length - 1].minSpend;
+const DEFAULT_SPEND = SLIDER_MIN;
 
-/** One caption per visible dot, labelling that tier's entry price. */
+const tiersJson = JSON.stringify(PRICING_TIERS);
+const configJson = JSON.stringify({ periodBonus, priceNote: PRICE_NOTE, periods: BILLING_PERIODS });
+const stops = stopPositions(PRICING_TIERS);
+const CURRENCIES = ["INR", "USD"] as const;
+
+/** One caption per visible dot, labelling that tier's entry price — a copy per currency. */
 const railCaptions = stops.slice(0, VISIBLE_DOTS).map((pos, i) => ({
   pos,
-  label: formatPrice(PRICING_TIERS[i].minSpend),
+  labels: {
+    INR: formatPrice(PRICING_TIERS[i].minSpend, "INR"),
+    USD: formatPrice(PRICING_TIERS[i].minSpendUsd, "USD"),
+  },
 }));
 
 // First paint derives from DEFAULT_SPEND, so the markup already matches what the
-// script would compute and the panel is correct without JS.
-const initialIndex = tierIndexFromSpend(DEFAULT_SPEND);
+// script would compute and the panel is correct without JS. Both currencies are
+// rendered; CSS shows the one <html data-currency> names (₹ when there is none).
+const initialIndex = tierIndexFromSpend(DEFAULT_SPEND, PRICING_TIERS);
 const initialTier = PRICING_TIERS[initialIndex];
-const initialPos = posFromSpend(DEFAULT_SPEND);
+const initialPos = posFromSpend(DEFAULT_SPEND, PRICING_TIERS);
 const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
+const initialPrice = {
+  INR: formatPrice(priceFor(DEFAULT_SPEND, "INR", PRICING_TIERS), "INR"),
+  USD: formatPrice(priceFor(DEFAULT_SPEND, "USD", PRICING_TIERS), "USD"),
+};
 ---
 
 <section
@@ -91,8 +112,49 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
   data-plan-panel
   data-cta-location="pricing_plans"
   data-tiers={tiersJson}
+  data-config={configJson}
   data-default-spend={DEFAULT_SPEND}
 >
+  {/*
+    Decides ₹ or $ and writes it to <html data-currency> while the page is still being
+    parsed, ahead of the first paint. Order: the visitor's saved choice, then the device
+    time zone (Asia/Kolkata or Asia/Calcutta = ₹, any other readable zone = $), then the
+    browser languages (any "-IN" = ₹, else $), else ₹ — which is also what the static
+    markup shows with no JavaScript. Exposed as window.influenzeCurrency so the switch in
+    pricingPlans.ts re-runs exactly the same rules for "Auto-detect".
+  */}
+  <script is:inline>
+    (function () {
+      if (!window.influenzeCurrency) {
+        var KEY = "influenze-currency";
+        var detect = function () {
+          var saved = null;
+          try { saved = window.localStorage.getItem(KEY); } catch (e) {}
+          if (saved === "INR" || saved === "USD") return { currency: saved, source: "saved" };
+          var zone = null;
+          try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+          if (zone) {
+            var india = zone === "Asia/Kolkata" || zone === "Asia/Calcutta";
+            return { currency: india ? "INR" : "USD", source: "auto" };
+          }
+          var langs = [];
+          try { langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).filter(Boolean); } catch (e) {}
+          if (langs.length) {
+            var inIndia = langs.some(function (l) { return /-IN$/i.test(l); });
+            return { currency: inIndia ? "INR" : "USD", source: "auto" };
+          }
+          return { currency: "INR", source: "auto" };
+        };
+        var apply = function (r) {
+          document.documentElement.dataset.currency = r.currency;
+          document.documentElement.dataset.currencySource = r.source;
+        };
+        window.influenzeCurrency = { key: KEY, detect: detect, apply: apply };
+      }
+      window.influenzeCurrency.apply(window.influenzeCurrency.detect());
+    })();
+  </script>
+
   {!embedded && (
     <img
       src={wave.src}
@@ -164,8 +226,60 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
 
   {/* ── Panel card ────────────────────────────────────────────────── */}
   <div
-    class="glass-rim relative mx-3 mt-4.5 max-w-6xl rounded-[1.25rem] border border-transparent bg-[#0a071885] px-4 pt-5 pb-9 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),inset_0_-1px_0_0_rgba(255,255,255,0.04),0_24px_70px_-12px_rgba(0,0,0,0.55)] sm:px-6 lg:mx-auto lg:mt-11 lg:px-24.25 lg:pt-14 lg:pb-14"
+    class="glass-rim relative mx-3 mt-4.5 max-w-6xl rounded-[1.25rem] border border-transparent bg-[#0a071885] px-4 pt-4 pb-9 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),inset_0_-1px_0_0_rgba(255,255,255,0.04),0_24px_70px_-12px_rgba(0,0,0,0.55)] sm:px-6 lg:mx-auto lg:mt-11 lg:px-24.25 lg:pt-8 lg:pb-14"
   >
+    {/* ── Currency switch ───────────────────────────────────────── */}
+    <div class="mb-5 flex items-center justify-between gap-3 sm:mb-4 sm:justify-end lg:mb-6">
+      <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[0.6875rem] text-white/80 lg:text-[0.8125rem]">
+        <svg
+          class="size-3.5 shrink-0 text-brand-primary"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M2 12h20"></path>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span aria-live="polite">
+          <span data-note="auto-inr">Auto-detected · India</span>
+          <span data-note="auto-usd">Showing USD · International</span>
+          <span data-note="manual">Set manually</span>
+        </span>
+        <button
+          type="button"
+          class="cursor-pointer text-brand-primary underline underline-offset-2 hover:text-white"
+          data-currency-auto
+        >
+          Auto-detect
+        </button>
+      </span>
+
+      <div
+        class="inline-flex items-center rounded-full border border-white/12 bg-black/30 p-0.5"
+        role="radiogroup"
+        aria-label="Currency"
+      >
+        {
+          CURRENCIES.map((code) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={code === "INR" ? "true" : "false"}
+              class="cursor-pointer rounded-full px-3 py-1 text-[0.75rem] leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary lg:px-3.5 lg:py-1.5 lg:text-[0.875rem]"
+              data-currency-btn={code}
+            >
+              {code === "INR" ? "₹ INR" : "$ USD"}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
     {/* ── Spend slider ──────────────────────────────────────────── */}
     <div class="relative mx-3 lg:mx-6">
       <div class="relative h-11" data-track>
@@ -212,7 +326,7 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
           aria-valuemin={SLIDER_MIN}
           aria-valuemax={SLIDER_MAX}
           aria-valuenow={DEFAULT_SPEND}
-          aria-valuetext={`${formatPrice(DEFAULT_SPEND)} per month — ${initialTier.name}`}
+          aria-valuetext={`${initialPrice.INR} per month — ${initialTier.name}`}
           tabindex="0"
           class="absolute -top-1.75 z-30 w-8 -translate-x-1/2 cursor-grab touch-none select-none transition-[left] duration-300 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary lg:-top-6 lg:w-16.25"
           style={`left:${initialPos}%`}
@@ -229,19 +343,22 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
 				so they shrink below `lg` instead of dropping the two middle ones.
 			*/}
       <div
-        class="relative mt-1 h-5 text-[0.5rem] text-brand-primary lg:text-[1.125rem]"
+        class="relative mt-1 h-5 text-[0.6875rem] text-brand-primary sm:text-[0.8125rem] lg:text-[1.125rem]"
       >
         {
           railCaptions.map((caption, i) => (
-            <span
-              class:list={[
-                "absolute whitespace-nowrap",
-                i === 0 ? "left-0" : "-translate-x-1/2",
-              ]}
-              style={i === 0 ? undefined : `left:${caption.pos}%`}
-            >
-              {caption.label}+
-            </span>
+            CURRENCIES.map((code) => (
+              <span
+                class:list={[
+                  "absolute whitespace-nowrap",
+                  i === 0 ? "left-0" : "-translate-x-1/2",
+                ]}
+                style={i === 0 ? undefined : `left:${caption.pos}%`}
+                data-cur={code}
+              >
+                {caption.labels[code]}+
+              </span>
+            ))
           ))
         }
       </div>
@@ -257,7 +374,7 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
     >
       {/* Price / credits (all tiers except Enterprise) */}
       <div
-        class="px-6.5 py-6 lg:px-7 lg:pt-10 lg:pb-8"
+        class="px-4 py-6 lg:px-7 lg:pt-10 lg:pb-8"
         data-panel="price"
         hidden={initialTier.custom}
       >
@@ -265,39 +382,56 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
           class="flex flex-col gap-5.5 lg:flex-row lg:items-start lg:justify-between lg:gap-9"
         >
           {/* price + annual toggle */}
-          <div class="pl-0 lg:pl-9.5">
+          <div class="lg:pl-2">
             <p class="flex items-baseline text-white">
-              <span
-                class="text-[2.5rem] leading-none lg:text-[3.625rem]"
-                data-field="price">{formatPrice(DEFAULT_SPEND)}</span
-              >
+              {
+                CURRENCIES.map((code) => (
+                  <span
+                    class="text-[2.5rem] leading-none lg:text-[3.625rem]"
+                    data-field="price"
+                    data-cur={code}>{initialPrice[code]}</span
+                  >
+                ))
+              }
               <span class="ml-1 text-[1.125rem] text-white lg:text-[1rem]"
                 >/mo</span
               >
             </p>
-            <p class="mt-1 text-[0.875rem] text-white lg:mt-4 lg:text-[1rem]">
-              {PRICE_NOTE}
-            </p>
+            {
+              CURRENCIES.map((code) => (
+                <p
+                  class="mt-1 text-[0.875rem] text-white lg:mt-4 lg:text-[1rem]"
+                  data-field="note"
+                  data-cur={code}
+                >
+                  {PRICE_NOTE}
+                </p>
+              ))
+            }
 
-            <div class="mt-5 flex items-center gap-2 lg:gap-3 lg:mt-7">
-              <button
-                type="button"
-                role="switch"
-                aria-checked="false"
-                aria-label="Pay annually"
-                class="flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full bg-white/20 p-1 transition-colors aria-checked:bg-brand-primary"
-                data-annual-toggle
-              >
-                <span
-                  class="size-4 rounded-full bg-white shadow-sm transition-transform data-[on=true]:translate-x-4"
-                  data-annual-knob
-                  data-on="false"></span>
-              </button>
-              <span class="text-[0.75rem] text-white lg:text-[1rem]"
-                >{ANNUAL_LABEL}{" "}<span class="text-brand-primary"
-                  >+{ANNUAL_BONUS_PCT}% credits</span
-                ></span
-              >
+            <div
+              class="mt-5 grid w-full grid-cols-3 items-stretch rounded-full border border-white/12 bg-black/30 p-1 lg:mt-7 lg:inline-flex lg:w-auto"
+              role="radiogroup"
+              aria-label="Billing period"
+            >
+              {
+                BILLING_PERIODS.map((period) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={period.id === "monthly" ? "true" : "false"}
+                    class="group inline-flex flex-1 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full px-1.5 py-2.5 text-[0.6875rem] leading-none text-white aria-checked:bg-brand-primary aria-checked:text-button-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary lg:gap-1.5 lg:flex-none lg:px-4 lg:py-2.5 lg:text-[0.875rem]"
+                    data-period-btn={period.id}
+                  >
+                    {period.label}
+                    {periodBonus[period.id] > 0 && (
+                      <span class="rounded-[0.25rem] bg-[#255f3c] p-1 text-[0.5625rem] leading-none text-[#a1ffce] group-aria-checked:bg-button-text/15 group-aria-checked:text-button-text lg:px-1.5 lg:text-[0.6875rem]">
+                        +{periodBonus[period.id]}%
+                      </span>
+                    )}
+                  </button>
+                ))
+              }
             </div>
           </div>
 
@@ -309,19 +443,19 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
             box on mobile so `right-0` anchors to the box rather than to the
             full column.
           */}
-          <div class="flex flex-col items-start lg:shrink-0 lg:block">
+          <div class="flex flex-col items-stretch lg:shrink-0 lg:block">
             <div
-              class="relative flex w-auto items-start justify-start lg:w-auto lg:justify-end"
+              class="relative flex w-full items-start justify-start lg:w-auto lg:justify-end"
             >
               <Image
                 src={bolt}
                 alt=""
                 width="80"
-                class="pointer-events-none absolute -top-4.5 right-0 z-10 w-20 translate-x-1/2 lg:-top-3 lg:right-auto lg:left-0 lg:w-22 lg:-translate-x-1/2"
+                class="pointer-events-none absolute -top-4.5 right-5 z-10 w-20 lg:-top-3 lg:right-auto lg:left-0 lg:w-22 lg:-translate-x-1/2"
                 loading="lazy"
               />
               <div
-                class="w-full rounded-[0.9375rem] bg-surface-card pl-3 pr-7 py-4.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] lg:rounded-md lg:border lg:border-white/10 lg:bg-black/35 lg:py-4 lg:pr-7 lg:pl-10 lg:text-left"
+                class="w-full rounded-[0.9375rem] bg-surface-card px-3 py-4.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] lg:rounded-md lg:border lg:border-white/10 lg:bg-black/35 lg:py-4 lg:pr-7 lg:pl-10 lg:text-left"
               >
                 <p
                   class="text-[2.5rem] leading-none text-brand-primary lg:text-[3.625rem]"
@@ -398,7 +532,7 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
         Custom (Enterprise tier)
       */}
       <div
-        class="px-6.5 py-6 lg:px-7 lg:pt-10 lg:pb-8"
+        class="px-4 py-6 lg:px-7 lg:pt-10 lg:pb-8"
         data-panel="custom"
         hidden={!initialTier.custom}
       >
@@ -406,7 +540,7 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
           class="flex flex-col gap-0 lg:flex-row lg:items-start lg:justify-between lg:gap-9"
         >
           {/* "Custom" in the price slot + what the tier adds */}
-          <div class="pl-0 lg:pl-9.5">
+          <div class="lg:pl-2">
             <p class="flex items-baseline text-white">
               <span class="text-[2.5rem] leading-none lg:text-[3.625rem]"
                 >{CUSTOM_PLAN.priceLabel}</span
@@ -424,23 +558,23 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
               starts at the same height in both bodies while stacked. Keep in step with
               that toggle row's `mt-*` and height.
             */}
-            <div class="h-16.5 lg:hidden"></div>
+            <div class="h-20.5 lg:hidden"></div>
           </div>
 
           {/* credits + qualifier badge — mirrors the price body's column */}
-          <div class="flex flex-col items-start lg:shrink-0 lg:block">
+          <div class="flex flex-col items-stretch lg:shrink-0 lg:block">
             <div
-              class="relative flex w-auto items-start justify-start lg:w-auto lg:justify-end"
+              class="relative flex w-full items-start justify-start lg:w-auto lg:justify-end"
             >
               <Image
                 src={bolt}
                 alt=""
                 width="80"
-                class="pointer-events-none absolute -top-4.5 right-0 z-10 w-20 translate-x-1/2 lg:-top-3 lg:right-auto lg:left-0 lg:w-22 lg:-translate-x-1/2"
+                class="pointer-events-none absolute -top-4.5 right-5 z-10 w-20 lg:-top-3 lg:right-auto lg:left-0 lg:w-22 lg:-translate-x-1/2"
                 loading="lazy"
               />
               <div
-                class="w-full rounded-[0.9375rem] bg-surface-card py-4.5 pr-7 pl-3 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] lg:rounded-md lg:border lg:border-white/10 lg:bg-black/35 lg:py-4 lg:pr-7 lg:pl-10 lg:text-left"
+                class="w-full rounded-[0.9375rem] bg-surface-card px-3 py-4.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] lg:rounded-md lg:border lg:border-white/10 lg:bg-black/35 lg:py-4 lg:pr-7 lg:pl-10 lg:text-left"
               >
                 <p
                   class="text-[2.5rem] leading-none text-brand-primary lg:text-[3.625rem]"
@@ -628,6 +762,37 @@ const initialCredits = creditsFor(DEFAULT_SPEND, initialTier);
 
     initPricingPlans();
   </script>
+
+  <style is:global>
+    /*
+     * Currency gating. <html data-currency="USD"> (set before paint by the inline script
+     * above) swaps every [data-cur] copy and the switch's selected state; with no
+     * attribute — no JS, or ₹ — the ₹ side shows, matching the static markup.
+     */
+    html[data-currency="USD"] [data-cur="INR"],
+    html:not([data-currency="USD"]) [data-cur="USD"] {
+      display: none;
+    }
+
+    [data-note] {
+      display: none;
+    }
+    html:not([data-currency="USD"]):not([data-currency-source="saved"]):not([data-currency-source="manual"]) [data-note="auto-inr"],
+    html[data-currency="USD"]:not([data-currency-source="saved"]):not([data-currency-source="manual"]) [data-note="auto-usd"],
+    html[data-currency-source="saved"] [data-note="manual"],
+    html[data-currency-source="manual"] [data-note="manual"] {
+      display: inline;
+    }
+    html:not([data-currency-source="saved"]):not([data-currency-source="manual"]) [data-currency-auto] {
+      display: none;
+    }
+
+    html:not([data-currency="USD"]) [data-currency-btn="INR"],
+    html[data-currency="USD"] [data-currency-btn="USD"] {
+      background-color: var(--color-brand-primary);
+      color: var(--color-button-text);
+    }
+  </style>
 
   <style>
     /*

@@ -1,14 +1,19 @@
 /**
- * Client-side behaviour for the pricing panel (PricingPlans.astro). One piece of state
- * per panel — the selected monthly spend, plus an annual flag — changed by dragging the
- * handle, clicking a tab or dot, or arrow keys. Everything visible is recomputed from it
- * by `render()`, using pricingModel.ts so first paint and drag agree.
+ * Client-side behaviour for the pricing panel (PricingPlans.astro). Per-panel state — the
+ * selected monthly spend and the billing period — changed by dragging the handle,
+ * clicking a tab or dot, arrow keys, or the billing switch. Everything visible is
+ * recomputed from it by `render()`, using pricingModel.ts so first paint and drag agree.
+ *
+ * The ₹/$ currency is page-wide, not per panel: it lives on <html data-currency>, which
+ * the inline script in PricingPlans.astro sets before first paint. The switch here
+ * changes it, remembers a manual pick in localStorage (a manual pick always beats
+ * detection), and tells every panel through an "influenze:currency" event.
  *
  * Entirely data-attribute driven: tier data arrives in `data-tiers` and the hooks are
  * documented in PricingPlans.astro.
  */
 
-import type { PricingTier } from "../../data/pricing";
+import type { PricingTier, BillingPeriodId } from "../../data/pricing";
 import {
 	SPEND_STEP,
 	clamp,
@@ -20,7 +25,65 @@ import {
 	bonusLabel,
 	formatPrice,
 	formatAmount,
+	priceFor,
+	type Currency,
 } from "./pricingModel";
+
+interface PanelConfig {
+	periodBonus: Record<BillingPeriodId, number>;
+	priceNote: string;
+	periods: { id: BillingPeriodId; label: string; months: number; word: string }[];
+}
+
+interface DetectedCurrency {
+	currency: Currency;
+	source: "saved" | "manual" | "auto";
+}
+
+declare global {
+	interface Window {
+		/** Defined by the inline script in PricingPlans.astro. */
+		influenzeCurrency?: {
+			key: string;
+			detect: () => DetectedCurrency;
+			apply: (result: DetectedCurrency) => void;
+		};
+	}
+}
+
+const CURRENCY_EVENT = "influenze:currency";
+
+/** The page's current currency, as the inline script (or the switch) last set it. */
+function currentCurrency(): Currency {
+	return document.documentElement.dataset.currency === "USD" ? "USD" : "INR";
+}
+
+/** Visitor clicked ₹ or $: switch the page and remember it where the browser allows. */
+function chooseCurrency(currency: Currency): void {
+	const api = window.influenzeCurrency;
+	try {
+		window.localStorage.setItem(api?.key ?? "influenze-currency", currency);
+	} catch {
+		// Storage blocked: the choice still holds for this page.
+	}
+	const result: DetectedCurrency = { currency, source: "manual" };
+	if (api) api.apply(result);
+	else document.documentElement.dataset.currency = currency;
+	document.dispatchEvent(new Event(CURRENCY_EVENT));
+}
+
+/** "Auto-detect": forget the saved choice and run the detection rules again. */
+function resetCurrency(): void {
+	const api = window.influenzeCurrency;
+	if (!api) return;
+	try {
+		window.localStorage.removeItem(api.key);
+	} catch {
+		// Nothing was saved if storage is blocked.
+	}
+	api.apply(api.detect());
+	document.dispatchEvent(new Event(CURRENCY_EVENT));
+}
 
 function initPanel(panel: HTMLElement): void {
 	const tiers: PricingTier[] = JSON.parse(panel.dataset.tiers ?? "[]");
@@ -32,16 +95,20 @@ function initPanel(panel: HTMLElement): void {
 	const fill = panel.querySelector<HTMLElement>("[data-fill]");
 	const handle = panel.querySelector<HTMLElement>("[data-handle]");
 	const bodies = Array.from(panel.querySelectorAll<HTMLElement>("[data-panel]"));
-	const annualToggle = panel.querySelector<HTMLButtonElement>(
-		"[data-annual-toggle]",
+	const periodBtns = Array.from(
+		panel.querySelectorAll<HTMLButtonElement>("[data-period-btn]"),
 	);
-	const annualKnob = panel.querySelector<HTMLElement>("[data-annual-knob]");
+	const currencyBtns = Array.from(
+		panel.querySelectorAll<HTMLButtonElement>("[data-currency-btn]"),
+	);
+	const autoBtn = panel.querySelector<HTMLButtonElement>("[data-currency-auto]");
+	const config: PanelConfig = JSON.parse(panel.dataset.config ?? "{}");
 
 	const min = tiers[0].minSpend;
 	const max = tiers[tiers.length - 1].minSpend;
 
 	let spend = Number(panel.dataset.defaultSpend ?? min);
-	let annual = false;
+	let period: BillingPeriodId = "monthly";
 
 	/**
 	 * The handle's position is its own state, not something derived from `spend`.
@@ -64,7 +131,22 @@ function initPanel(panel: HTMLElement): void {
 			.forEach((el) => (el.textContent = value));
 	}
 
-	/** Repaint the whole panel from the current `pos` / `spend` / `annual` state. */
+	/** Like setField, for the per-currency copies: `value` gets each copy's currency. */
+	function setCurrencyField(key: string, value: (currency: Currency) => string): void {
+		panel
+			.querySelectorAll<HTMLElement>(`[data-field="${key}"][data-cur]`)
+			.forEach((el) => (el.textContent = value(el.dataset.cur as Currency)));
+	}
+
+	/** "Billed ₹3,000 quarterly + Taxes" — monthly keeps the page's own note. */
+	function billedNote(currency: Currency): string {
+		const active = config.periods?.find((p) => p.id === period);
+		if (!active || active.months === 1) return config.priceNote;
+		const amount = priceFor(spend, currency, tiers) * active.months;
+		return `Billed ${formatPrice(amount, currency)} ${active.word} + Taxes`;
+	}
+
+	/** Repaint the whole panel from the current `pos` / `spend` / `period` state. */
 	function render(movePosition = true): void {
 		const index = tierIndexFromSpend(spend, tiers);
 		const tier = tiers[index];
@@ -84,17 +166,29 @@ function initPanel(panel: HTMLElement): void {
 			body.hidden = body.dataset.panel !== wanted;
 		});
 
-		setField("price", formatPrice(spend));
-		setField("credits", formatAmount(creditsFor(spend, tier, annual)));
-		setField("creditsBonus", bonusLabel(tier, annual));
+		// Credits follow the ₹ spend and are not currency-formatted, so they are
+		// identical in ₹ and $; only the prices below change with the currency.
+		const periodBonus = config.periodBonus?.[period] ?? 0;
+		setCurrencyField("price", (c) => formatPrice(priceFor(spend, c, tiers), c));
+		setCurrencyField("note", billedNote);
+		setField("credits", formatAmount(creditsFor(spend, tier, periodBonus)));
+		setField("creditsBonus", bonusLabel(tier, periodBonus));
+
+		periodBtns.forEach((btn) =>
+			btn.setAttribute(
+				"aria-checked",
+				btn.dataset.periodBtn === period ? "true" : "false",
+			),
+		);
 
 		if (handle) {
+			const currency = currentCurrency();
 			handle.setAttribute("aria-valuenow", String(spend));
 			handle.setAttribute(
 				"aria-valuetext",
 				quoting
-					? `${formatPrice(max)} or more per month — ${tier.name}, custom plan`
-					: `${formatPrice(spend)} per month — ${tier.name}`,
+					? `${formatPrice(priceFor(max, currency, tiers), currency)} or more per month — ${tier.name}, custom plan`
+					: `${formatPrice(priceFor(spend, currency, tiers), currency)} per month — ${tier.name}`,
 			);
 		}
 	}
@@ -229,15 +323,51 @@ function initPanel(panel: HTMLElement): void {
 		});
 	}
 
-	// ── Annual billing switch: adds a credits bonus on top of the tier's ───
-	if (annualToggle && annualKnob) {
-		annualToggle.addEventListener("click", () => {
-			annual = !annual;
-			annualToggle.setAttribute("aria-checked", annual ? "true" : "false");
-			annualKnob.dataset.on = annual ? "true" : "false";
+	// ── Billing switch: quarterly / annual add a credits bonus on the tier's ──
+	periodBtns.forEach((btn, i) => {
+		btn.addEventListener("click", () => {
+			period = btn.dataset.periodBtn as BillingPeriodId;
 			render();
 		});
+		// Radio-group arrows: move the selection and the focus together.
+		btn.addEventListener("keydown", (e) => {
+			const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+			if (!delta) return;
+			e.preventDefault();
+			const next = periodBtns[clamp(i + delta, 0, periodBtns.length - 1)];
+			next.focus();
+			next.click();
+		});
+	});
+
+	// ── Currency switch: the page-wide ₹/$ choice, mirrored into every panel ─
+	function syncCurrency(): void {
+		const currency = currentCurrency();
+		currencyBtns.forEach((btn) =>
+			btn.setAttribute(
+				"aria-checked",
+				btn.dataset.currencyBtn === currency ? "true" : "false",
+			),
+		);
+		render(false);
 	}
+
+	currencyBtns.forEach((btn, i) => {
+		btn.addEventListener("click", () =>
+			chooseCurrency(btn.dataset.currencyBtn as Currency),
+		);
+		btn.addEventListener("keydown", (e) => {
+			const delta = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+			if (!delta) return;
+			e.preventDefault();
+			const next = currencyBtns[clamp(i + delta, 0, currencyBtns.length - 1)];
+			next.focus();
+			next.click();
+		});
+	});
+	autoBtn?.addEventListener("click", resetCurrency);
+	document.addEventListener(CURRENCY_EVENT, syncCurrency);
+	syncCurrency();
 
 	// The initial handle position and readouts are rendered server-side from
 	// DEFAULT_SPEND via the same helpers, so no initial render() is needed.

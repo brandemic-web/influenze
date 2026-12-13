@@ -14,6 +14,12 @@ export interface PricingTier {
 	 * thresholds set the tier boundaries but not the dot spacing.
 	 */
 	minSpend: number;
+	/**
+	 * This tier's entry monthly price in $. A separately set price, NOT a conversion
+	 * of `minSpend`. Credits always follow the ₹ spend, so the same slider position
+	 * grants the same credits in either currency.
+	 */
+	minSpendUsd: number;
 	/** Bonus credits granted on top of spend, as a percentage. */
 	bonusPct: number;
 	/**
@@ -42,19 +48,36 @@ export const DEFAULT_SPEND = SLIDER_MIN;
 /** Extra credits granted for paying annually, as a percentage. */
 export const ANNUAL_BONUS_PCT = 7;
 
+/** Extra credits granted for paying quarterly, as a percentage. */
+export const QUARTERLY_BONUS_PCT = 3;
+
+/**
+ * PLACEHOLDER: the `minSpendUsd` values below are stand-ins until the real $ prices
+ * are entered in Sanity (Pricing Page → Pricing tiers). Sanity wins when it has a value.
+ */
 export const PRICING_TIERS: PricingTier[] = [
 	// Starter covers ₹1,000–₹20,000 (up to Growth's floor) at +5%.
-	{ id: "starter", name: "Starter", minSpend: SLIDER_MIN, bonusPct: 5 },
+	{ id: "starter", name: "Starter", minSpend: SLIDER_MIN, minSpendUsd: 12, bonusPct: 5 },
 	// Growth is the one tier Figma pins down: ₹22,000 → 24,200 = +10%.
-	{ id: "growth", name: "Growth", minSpend: 20_000, bonusPct: 10 },
-	{ id: "scale", name: "Scale", minSpend: 50_000, bonusPct: 15 },
+	{ id: "growth", name: "Growth", minSpend: 20_000, minSpendUsd: 240, bonusPct: 10 },
+	{ id: "scale", name: "Scale", minSpend: 50_000, minSpendUsd: 600, bonusPct: 15 },
 	{
 		id: "enterprise",
 		name: "Enterprise",
 		minSpend: SLIDER_MAX,
+		minSpendUsd: 1_200,
 		bonusPct: 30,
 		custom: true,
 	},
+];
+
+export type BillingPeriodId = "monthly" | "quarterly" | "annually";
+
+/** The billing switch. `word` completes "Billed ₹X ___ + Taxes". */
+export const BILLING_PERIODS: { id: BillingPeriodId; label: string; months: number; word: string }[] = [
+	{ id: "monthly", label: "Monthly", months: 1, word: "monthly" },
+	{ id: "quarterly", label: "Quarterly", months: 3, word: "quarterly" },
+	{ id: "annually", label: "Annually", months: 12, word: "annually" },
 ];
 
 /**

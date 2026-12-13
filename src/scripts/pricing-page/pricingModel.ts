@@ -7,13 +7,9 @@
  * within it. A linear spend scale would bunch the three lower dots into the first 40%.
  */
 
-import {
-	PRICING_TIERS,
-	SLIDER_MIN,
-	SLIDER_MAX,
-	ANNUAL_BONUS_PCT,
-	type PricingTier,
-} from "../../data/pricing";
+import { PRICING_TIERS, type PricingTier } from "../../data/pricing";
+
+export type Currency = "INR" | "USD";
 
 /** Spend is snapped to this increment while dragging, in ₹. */
 export const SPEND_STEP = 1_000;
@@ -23,15 +19,21 @@ export function clamp(value: number, min: number, max: number): number {
 	return Math.min(max, Math.max(min, value));
 }
 
-/** Western thousands grouping per the design ("100,000"), not en-IN's "1,00,000". */
+/** Credit amounts: plain western grouping, the same in either currency. */
 const GROUPED = new Intl.NumberFormat("en-US");
 
 export function formatAmount(value: number): string {
 	return GROUPED.format(Math.round(value));
 }
 
-export function formatPrice(value: number): string {
-	return `₹${formatAmount(value)}`;
+/** Prices group the way each currency's readers expect: ₹1,00,000 and $1,200. */
+const PRICE_FORMATS: Record<Currency, Intl.NumberFormat> = {
+	INR: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }),
+	USD: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }),
+};
+
+export function formatPrice(value: number, currency: Currency = "INR"): string {
+	return PRICE_FORMATS[currency].format(Math.round(value));
 }
 
 /**
@@ -98,11 +100,11 @@ export function spendFromPos(
 			tiers[i].minSpend + t * (tiers[i + 1].minSpend - tiers[i].minSpend);
 		return clamp(
 			Math.round(spend / SPEND_STEP) * SPEND_STEP,
-			SLIDER_MIN,
-			SLIDER_MAX,
+			tiers[0].minSpend,
+			tiers[tiers.length - 1].minSpend,
 		);
 	}
-	return SLIDER_MAX;
+	return tiers[tiers.length - 1].minSpend;
 }
 
 /** Monthly spend in ₹ → percent along the track (inverse of spendFromPos). */
@@ -111,7 +113,7 @@ export function posFromSpend(
 	tiers: PricingTier[] = PRICING_TIERS,
 ): number {
 	const stops = stopPositions(tiers);
-	const value = clamp(spend, SLIDER_MIN, SLIDER_MAX);
+	const value = clamp(spend, tiers[0].minSpend, tiers[tiers.length - 1].minSpend);
 
 	for (let i = 0; i < tiers.length - 1; i++) {
 		const lo = tiers[i].minSpend;
@@ -139,18 +141,47 @@ export function tierIndexFromSpend(
 	return index;
 }
 
-/** Credits granted for a spend, including the tier and annual bonuses. */
+/**
+ * The $ price at a given ₹ spend: the same point along the same tier segment, read off
+ * the tiers' own $ entry prices. `spend` stays the ₹ figure because credits are
+ * granted against it in both currencies.
+ */
+export function usdPriceFor(
+	spend: number,
+	tiers: PricingTier[] = PRICING_TIERS,
+): number {
+	for (let i = 0; i < tiers.length - 1; i++) {
+		const lo = tiers[i].minSpend;
+		const hi = tiers[i + 1].minSpend;
+		if (spend > hi) continue;
+		const t = (clamp(spend, lo, hi) - lo) / (hi - lo || 1);
+		return Math.round(
+			tiers[i].minSpendUsd + t * (tiers[i + 1].minSpendUsd - tiers[i].minSpendUsd),
+		);
+	}
+	return tiers[tiers.length - 1].minSpendUsd;
+}
+
+/** Monthly price shown for a ₹ spend, in the chosen currency. */
+export function priceFor(
+	spend: number,
+	currency: Currency,
+	tiers: PricingTier[] = PRICING_TIERS,
+): number {
+	return currency === "USD" ? usdPriceFor(spend, tiers) : spend;
+}
+
+/** Credits granted for a spend, including the tier bonus and any billing-period bonus (%). */
 export function creditsFor(
 	spend: number,
 	tier: PricingTier,
-	annual = false,
+	periodBonusPct = 0,
 ): number {
-	const bonus = tier.bonusPct + (annual ? ANNUAL_BONUS_PCT : 0);
-	return Math.round(spend * (1 + bonus / 100));
+	return Math.round(spend * (1 + (tier.bonusPct + periodBonusPct) / 100));
 }
 
 /** "(+10% bonus)" caption under the credits figure. */
-export function bonusLabel(tier: PricingTier, annual = false): string {
-	const bonus = tier.bonusPct + (annual ? ANNUAL_BONUS_PCT : 0);
+export function bonusLabel(tier: PricingTier, periodBonusPct = 0): string {
+	const bonus = tier.bonusPct + periodBonusPct;
 	return bonus > 0 ? `Credits/mo (+${bonus}% bonus)` : "Credits/mo";
 }
