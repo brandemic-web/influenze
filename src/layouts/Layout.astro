@@ -23,6 +23,8 @@ interface Props {
 	description?: string;
 	headerNavigation?: HeaderNavigation;
 	ctaButtonLabel?: string;
+	/** Renders the CTA band subheading as the page's h1 (home only). */
+	ctaSubheadingH1?: boolean;
 	hideCta?: boolean;
 	/** Keeps a page out of search results. Used by 404. */
 	noindex?: boolean;
@@ -53,6 +55,7 @@ const {
 	description = SITE.description,
 	headerNavigation,
 	ctaButtonLabel,
+	ctaSubheadingH1 = false,
 	hideCta = false,
 	noindex = false,
 	dateModified,
@@ -248,7 +251,7 @@ const inlineFooterScripts = [settings?.scripts?.footer, scripts?.footer].filter(
 		}
 		<Header navigation={headerNavigation} />
 		<slot />
-		{!hideCta && <CtaBand buttonLabel={ctaButtonLabel} />}
+		{!hideCta && <CtaBand buttonLabel={ctaButtonLabel} subheadingH1={ctaSubheadingH1} />}
 		<Footer class={mobileStickyCta ? "max-lg:pb-(--mobile-cta-inset)" : undefined} />
 		{mobileStickyCta && (
 			<div

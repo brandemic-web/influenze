@@ -26,6 +26,8 @@ interface Props {
 	id?: string;
 	copy?: { heading: string; note: string };
 	transparent?: boolean;
+	/** Render the subheading as an h1 (the page's only one) instead of a paragraph. */
+	subheadingH1?: boolean;
 	/**
 	 * Swaps the three floating creator photos (sunglasses, woman, orange). Photos
 	 * without a cut-out background get a fixed frame and are cropped to it.
@@ -33,7 +35,8 @@ interface Props {
 	creators?: { sunglasses: ImageMetadata; woman: ImageMetadata; orange: ImageMetadata; followers?: string; logo?: ImageMetadata };
 }
 
-const { buttonLabel = "Free Trial", id, copy, transparent = false, creators } = Astro.props;
+const { buttonLabel = "Free Trial", id, copy, transparent = false, creators, subheadingH1 = false } = Astro.props;
+const SubheadingTag = subheadingH1 ? "h1" : "p";
 const cropped = "size-full object-cover";
 
 // The chip's figure is drawn as outlines inside the SVG, so a different count means
@@ -201,6 +204,11 @@ const followerChip = creators?.followers
 			>
 				{copy?.heading ?? "Ready to get influenzed?"}
 			</h2>
+			{!copy && (
+				<SubheadingTag class="mt-2 text-[1.25rem] leading-[1.4] font-normal text-white/50 lg:mt-3.5">
+					Discover the best influencer marketing platform
+				</SubheadingTag>
+			)}
 		</div>
 		<div class:list={["text-center", copy && "max-w-[28rem] px-6"]} data-cta-button>
 			<Button href={APP_URL} newTab>{buttonLabel}</Button>
